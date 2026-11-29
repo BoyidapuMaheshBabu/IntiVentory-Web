@@ -393,6 +393,7 @@ Do not treat a successful frontend build as proof that Supabase authentication, 
 | Document | Description |
 |---|---|
 | [PRODUCT.md](PRODUCT.md) | Product purpose, platform direction, constraints, and brand commitments |
+| [Cross-Platform Product Baseline](docs/product/product-baseline.md) | Dated overview of Android and Web, verified status, constraints, open questions, and GitHub workflow |
 | [Documentation Index](docs/README.md) | Structure and conventions for web technical documentation |
 | [System Design](docs/architecture/system-design.md) | Current application architecture and implementation boundaries |
 | [Login Page Brief](docs/design/login-page.md) | Authentication experience, layout, states, and visual direction |
