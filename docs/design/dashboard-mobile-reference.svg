@@ -110,11 +110,11 @@
   <path d="M0 744.5H390" stroke="#E3EAE2"/>
   <rect x="22" y="756" width="58" height="31" rx="10" fill="#EAF1EB"/>
   <g class="line-icon" color="#2F6B62"><use xlink:href="#icon-home" x="40" y="761" width="22" height="22"/></g>
-  <text x="51" y="805" text-anchor="middle" class="nav-active">Home</text>
+  <text x="51" y="805" text-anchor="middle" class="nav-active">Overview</text>
   <g class="line-icon" color="#7B8B81"><use xlink:href="#icon-wallet" x="132" y="761" width="22" height="22"/></g>
   <text x="143" y="805" text-anchor="middle" class="nav">Money</text>
   <g class="line-icon" color="#7B8B81"><use xlink:href="#icon-box" x="225" y="761" width="22" height="22"/></g>
-  <text x="236" y="805" text-anchor="middle" class="nav">Stock</text>
+  <text x="236" y="805" text-anchor="middle" class="nav">Inventory</text>
   <g class="line-icon" color="#7B8B81"><use xlink:href="#icon-clock" x="318" y="761" width="22" height="22"/></g>
   <text x="329" y="805" text-anchor="middle" class="nav">Activity</text>
   <path d="M160 830H230" stroke="#273832" stroke-width="3.5" stroke-linecap="round"/>
