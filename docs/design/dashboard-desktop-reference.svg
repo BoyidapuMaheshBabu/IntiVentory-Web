@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="810" viewBox="0 0 830 810">
+<defs>
+ <style>
+ .h{font:bold 20px Arial;fill:#245849}
+ .t{font:bold 15px Arial;fill:#29483E}
+ .s{font:12px Arial;fill:#7C8981}
+ .v{font:bold 25px Arial;fill:#245849}
+ .card{fill:#fff;stroke:#E5EAE3}
+ </style>
+ <filter id="sh"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-opacity=".07"/></filter>
+</defs>
+<rect width="830" height="810" rx="18" fill="#EFF3EC"/>
+<title>IntiVentory desktop dashboard layout reference</title>
+<text x="20" y="25" class="h">INTIVENTORY — DESKTOP DASHBOARD</text>
+<g transform="translate(-15 -80)">
+<rect x="35" y="115" width="790" height="755" rx="14" fill="#F8FAF6" stroke="#DDE5DC"/>
+
+<!-- Sidebar -->
+<rect x="35" y="115" width="185" height="755" rx="14" fill="#FFFFFF"/>
+<text x="55" y="155" class="h">IntiVentory</text>
+<text x="55" y="205" class="s">WORKSPACE</text>
+<rect x="48" y="220" width="158" height="40" rx="8" fill="#E6F0E7"/>
+<text x="62" y="245" class="t">⌂  Overview</text>
+<text x="62" y="294" class="t">₹  Money</text>
+<text x="62" y="338" class="t">▦  Inventory</text>
+<text x="62" y="382" class="t">◷  Activity</text>
+<path d="M50 415H205" stroke="#E8ECE7"/>
+<text x="62" y="454" class="t">⚙  Settings</text>
+<text x="55" y="830" class="s">Household workspace</text>
+
+<!-- Desktop main -->
+<text x="245" y="160" class="h">Household overview</text>
+<text x="245" y="185" class="s">Your money and stock, together.</text>
+<circle cx="780" cy="151" r="17" fill="#E6F0E7"/>
+<text x="780" y="157" text-anchor="middle" class="t">M</text>
+
+<!-- Money card -->
+<rect x="245" y="215" width="270" height="235" rx="12" class="card" filter="url(#sh)"/>
+<circle cx="276" cy="250" r="17" fill="#E6F0E7"/>
+<text x="276" y="256" text-anchor="middle" class="t">₹</text>
+<text x="305" y="255" class="t">Money management</text>
+<text x="267" y="302" class="s">MONTHLY SPENDING</text>
+<text x="267" y="342" class="v">₹0</text>
+<path d="M267 365H493" stroke="#E8ECE7"/>
+<text x="267" y="395" class="s">Expenses · Transactions</text>
+<rect x="267" y="410" width="125" height="27" rx="6" fill="#E6F0E7"/>
+<text x="329" y="428" text-anchor="middle" font-size="11" fill="#245849">Open Money →</text>
+
+<!-- Stock card -->
+<rect x="535" y="215" width="270" height="235" rx="12" class="card" filter="url(#sh)"/>
+<circle cx="566" cy="250" r="17" fill="#E6F0E7"/>
+<text x="566" y="256" text-anchor="middle" class="t">▦</text>
+<text x="595" y="255" class="t">Stock management</text>
+<text x="557" y="302" class="s">CURRENT STOCK</text>
+<text x="557" y="342" class="v">—</text>
+<text x="557" y="369" class="s">Weight · Volume · Units</text>
+<path d="M557 385H783" stroke="#E8ECE7"/>
+<rect x="557" y="410" width="125" height="27" rx="6" fill="#E6F0E7"/>
+<text x="619" y="428" text-anchor="middle" font-size="11" fill="#245849">Open Stock →</text>
+
+<!-- Desktop lower -->
+<text x="245" y="495" class="t">Inventory categories</text>
+<rect x="245" y="515" width="132" height="105" rx="10" class="card"/>
+<rect x="388" y="515" width="132" height="105" rx="10" class="card"/>
+<rect x="531" y="515" width="132" height="105" rx="10" class="card"/>
+<rect x="674" y="515" width="131" height="105" rx="10" class="card"/>
+<text x="258" y="550" font-size="19">🥬</text>
+<text x="258" y="580" class="t" font-size="12">Food &amp;</text>
+<text x="258" y="596" class="s">Kitchen</text>
+<text x="401" y="550" font-size="19">🧹</text>
+<text x="401" y="580" class="t" font-size="12">Home Care</text>
+<text x="401" y="596" class="s">&amp; Cleaning</text>
+<text x="544" y="550" font-size="19">🧴</text>
+<text x="544" y="580" class="t" font-size="12">Personal</text>
+<text x="544" y="596" class="s">Care</text>
+<text x="687" y="550" font-size="19">📦</text>
+<text x="687" y="580" class="t" font-size="12">Other</text>
+<text x="687" y="596" class="s">Items</text>
+
+<rect x="245" y="645" width="560" height="185" rx="12" class="card"/>
+<text x="267" y="681" class="t">Recent household activity</text>
+<circle cx="525" cy="741" r="22" fill="#EAF1E9"/>
+<text x="525" y="747" text-anchor="middle" class="t">◷</text>
+<text x="525" y="788" text-anchor="middle" class="s">No recent activity</text>
+</g>
+</svg>
