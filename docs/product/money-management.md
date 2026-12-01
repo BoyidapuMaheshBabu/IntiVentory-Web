@@ -159,6 +159,6 @@ These criteria describe the intended product experience. They do not indicate th
 
 ## 8. Related references
 
-- [Responsive dashboard design references](../design/dashboard-responsive-reference.md) — visual reference for the Home/Overview layout.
+- [Responsive dashboard design references](https://github.com/BoyidapuMaheshBabu/IntiVentory-Web/blob/design/mobile-settings-dashboard-reference/docs/design/dashboard-responsive-reference.md) — visual reference for the Home/Overview layout on the design-reference branch.
 - [Cross-platform product baseline](product-baseline.md) — shared IntiVentory product context and the distinction between the Android and Web applications.
 - [Web product context](../../PRODUCT.md) — Web application purpose, platform direction, and constraints.
