@@ -1,6 +1,6 @@
-# My IntiVentory Dashboard Layout Reference
+# My IntiVentory Dashboard Layout References
 
-I’m using this document and the SVG as a reference for the desktop and mobile dashboard layouts while I plan the implementation.
+I’m using these separate SVG files as references for the desktop and mobile dashboard layouts while I plan the implementation.
 
 These layouts are starting points for my reference, not final UI decisions. I’ll review the actual design during the relevant phase definition and decide what to keep, change, or remove.
 
@@ -10,6 +10,7 @@ These layouts are starting points for my reference, not final UI decisions. I’
 - The navigation shown in this reference is: Overview, Money, Inventory, Activity, and Settings.
 - I’m considering placing the Money and Stock overview cards side by side.
 - I’ve placed the inventory categories and recent household activity below those cards in the current layout idea.
+- Visual reference: `dashboard-desktop-reference.svg`.
 
 ## Mobile layout
 
@@ -17,8 +18,10 @@ These layouts are starting points for my reference, not final UI decisions. I’
 - I’ve shown the inventory categories in a two-column grid.
 - The bottom navigation in this layout idea is: Home, Money, Stock, and Activity.
 - I want the spacing and controls to remain comfortable to use on a touch screen.
+- Visual reference: `dashboard-mobile-reference.svg`.
 
 ## Files
 
-- `dashboard-responsive-reference.svg` — my current desktop and mobile layout ideas.
-- `dashboard-responsive-reference.md` — my notes about these layout references.
+- `dashboard-desktop-reference.svg` — standalone desktop layout.
+- `dashboard-mobile-reference.svg` — standalone mobile layout.
+- `dashboard-responsive-reference.md` — shared notes about both layout references.
