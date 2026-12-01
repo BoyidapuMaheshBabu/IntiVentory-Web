@@ -16,7 +16,7 @@ These layouts are starting points for my reference, not final UI decisions. I’
 
 - I’m considering a compact header with the main content stacked vertically.
 - I’ve shown the inventory categories in a two-column grid.
-- The bottom navigation in this layout idea is: Home, Money, Stock, and Activity.
+- The bottom navigation in this layout idea is: Overview, Money, Inventory, and Activity. These are the same primary destinations shown in the desktop sidebar; Settings remains a separate top-right action.
 - I want the spacing and controls to remain comfortable to use on a touch screen.
 - Visual reference: `dashboard-mobile-reference.svg`.
 
