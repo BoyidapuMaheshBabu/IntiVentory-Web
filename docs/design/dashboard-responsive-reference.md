@@ -1,57 +1,25 @@
-# IntiVentory Responsive Dashboard — Design Reference
+# My IntiVentory Dashboard Layout Reference
 
-**Status:** Draft for product-owner review  
-**Branch:** `design/mobile-settings-dashboard-reference`  
-**Scope:** Reference documentation and SVG only. This change does not implement the dashboard in React or alter application behavior.
+I’m using this document and the SVG as a reference for the desktop and mobile dashboard layouts while I plan the implementation.
 
-## Purpose
+These layouts are starting points for my reference, not final UI decisions. I’ll review the actual design during the relevant phase definition and decide what to keep, change, or remove.
 
-Preserve the approved responsive dashboard direction as a version-controlled reference in GitHub. Notion is not required for this workflow; GitHub is the project's design-decision and review reference for this change.
+## Desktop layout
 
-## Responsive product direction
+- I’m considering a persistent left sidebar.
+- The navigation shown in this reference is: Overview, Money, Inventory, Activity, and Settings.
+- I’m considering placing the Money and Stock overview cards side by side.
+- I’ve placed the inventory categories and recent household activity below those cards in the current layout idea.
 
-IntiVentory is one responsive web application with one React application, one authentication system, one Supabase backend, and shared business logic.
+## Mobile layout
 
-### Desktop
-
-- Use a persistent left sidebar.
-- Navigation: Overview, Money, Inventory, Activity, Settings.
-- Show Money management and Stock management as two equally important overview cards side by side.
-- Show the four inventory categories and recent household activity below the overview cards.
-
-### Mobile
-
-- Use a compact header and bottom navigation.
-- Keep the overview content vertically stacked and touch-friendly.
-- Keep the same two core services: Money and Stock.
-- Show inventory categories in a two-column grid.
-- Bottom navigation: Home, Money, Stock, Activity.
-- **Place a dedicated Settings gear button at the top-right of the mobile header.** This is the specific refinement in this revision. The gear button replaces the previous placeholder profile initial in this concept; whether profile access should be combined with Settings or placed elsewhere remains open for review.
-
-## Core product decisions represented
-
-- Money management and Stock management have equal importance.
-- A purchase should connect its financial expense and the stock it adds, avoiding duplicate purchase entry.
-- Stock quantities must remain separated by measurement family: weight (kg/g), volume (L/ml), and count (units/pieces). Do not combine unlike units into one total.
-- Categories:
-  1. Food & Kitchen
-  2. Home Care & Cleaning
-  3. Personal Care
-  4. Other
-
-## Visual direction
-
-- Soft sage background: `#EFF3EC`
-- Dark teal headings and accents: `#245849`
-- Supporting text: `#7C8981`
-- White cards with subtle borders and restrained shadows
-- Rounded cards, clear spacing, and readable hierarchy
-
-## Review boundary
-
-This branch is intentionally separate from `main`. Review the SVG and this document before merging. Do not treat this reference as permission to implement the dashboard yet. Any further product decisions or visual changes should be made on this branch and reviewed before merge.
+- I’m considering a compact header with the main content stacked vertically.
+- I prefer the Settings gear button at the top-right of the header.
+- I’ve shown the inventory categories in a two-column grid.
+- The bottom navigation in this layout idea is: Home, Money, Stock, and Activity.
+- I want the spacing and controls to remain comfortable to use on a touch screen.
 
 ## Files
 
-- `dashboard-responsive-reference.svg` — desktop and mobile concept, including the revised mobile Settings button.
-- `dashboard-responsive-reference.md` — design decisions, responsive rules, and review boundary.
+- `dashboard-responsive-reference.svg` — my current desktop and mobile layout ideas, including the Settings button at the top-right of the mobile header.
+- `dashboard-responsive-reference.md` — my notes about these layout references.
