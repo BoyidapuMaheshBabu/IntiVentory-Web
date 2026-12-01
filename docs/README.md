@@ -10,6 +10,8 @@ docs/
 ├── product/
 │   ├── product-baseline.md
 │   └── money-management.md
+├── development/
+│   └── working-approach.md
 ├── architecture/
 │   └── system-design.md
 ├── design/
@@ -36,6 +38,7 @@ Only directories containing tracked documentation are shown above. Add new folde
 - **GitHub Projects:** Cross-repository planning, priorities, work status, roadmap views, and delivery coordination.
 - **Product baseline:** [product/product-baseline.md](product/product-baseline.md) is the dated overview of the shared product, both application repositories, verified implementation status, current constraints, and open product questions.
 - **Money Management product knowledge:** [product/money-management.md](product/money-management.md) records the Web spending-dashboard direction, shared date-range behavior, and decisions still open. It is product context, not an implementation-status report.
+- **Owner-led working approach:** [development/working-approach.md](development/working-approach.md) records the required phase-planning, Penpot review, branch, implementation, and merge approval workflow. Repository-level agent instructions are in [AGENTS.md](../AGENTS.md).
 - **Web-specific product context:** The root [PRODUCT.md](../PRODUCT.md) records the Web application's purpose, platform direction, and current constraints.
 - **Web technical docs:** This folder records the Web implementation, architecture, design, security, API boundaries, operations, and quality guidance.
 - **Android technical and product records:** Requirements, architecture, roadmap, progress, and verification evidence remain in the [IntiVentory-Android repository](https://github.com/BoyidapuMaheshBabu/IntiVentory-Android).
