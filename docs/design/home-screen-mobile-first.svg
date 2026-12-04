@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+  <title id="title">IntiVentory — Mobile-first Home screen concept</title>
+  <desc id="desc">Approved mobile-first Home screen design reference for IntiVentory Web. Mobile is the primary design target; desktop adapts the same information hierarchy.</desc>
+  <!--
+    DESIGN STATUS: APPROVED DESIGN REFERENCE — NOT IMPLEMENTED UI.
+    PRODUCT: IntiVentory Web
+    PRIMARY TARGET: Mobile (390 x 844 reference viewport)
+    SECONDARY TARGET: Desktop, adapted from the mobile information hierarchy.
+    HOME HIERARCHY:
+      1. Household overview: total items and low-stock count.
+      2. Monthly spending summary.
+      3. Low-stock alert.
+      4. Four touch-friendly quick actions.
+      5. Recent household activity below the primary actions.
+    NAVIGATION: Fixed bottom navigation on mobile: Home, Inventory, Money, Activity.
+    RESPONSIVE PRINCIPLE: Do not squeeze a desktop dashboard into mobile. Desktop may
+    expand into columns/sidebar while preserving task priority and content order.
+    INTERACTION PRINCIPLE: Inventory browsing, adding items, quantity changes and
+    expense recording must be designed for touch-first use.
+    DATA NOTE: All quantities, dates and amounts shown are illustrative placeholders.
+    BUSINESS RULES: This reference does not decide stock semantics, transaction
+    accounting, household membership or database schema.
+    BRAND: Preserve the existing IntiVentory brand commitments in PRODUCT.md.
+  -->
+  <defs>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; }
+      .muted { fill:#84918d; font-size:11px; }
+      .heading { fill:#203b35; font-size:20px; font-weight:700; }
+      .card { fill:#fff; stroke:#e8eeeb; stroke-width:1; }
+    </style>
+  </defs>
+  <rect width="390" height="844" fill="#f5f8f6"/>
+  <rect width="390" height="27" fill="#fff"/>
+  <text x="20" y="18" fill="#253a33" font-size="11" font-weight="700">9:41</text>
+  <text x="330" y="18" fill="#253a33" font-size="10">●  Wi-Fi  ▰</text>
+  <rect y="27" width="390" height="62" fill="#fff"/>
+  <rect x="18" y="39" width="37" height="37" rx="11" fill="#dceee7"/>
+  <path d="M27 57L36 48L45 57V67H39V60H33V67H27Z" fill="#347c68"/>
+  <text x="65" y="57" fill="#203b35" font-size="17" font-weight="700">IntiVentory</text>
+  <text x="65" y="71" fill="#84918d" font-size="9">MY HOUSEHOLD</text>
+  <circle cx="352" cy="57" r="17" fill="#e9f2ed"/>
+  <text x="352" y="61" text-anchor="middle" fill="#347c68" font-size="12" font-weight="700">H</text>
+  <path d="M0 89H390" stroke="#e8eeeb"/>
+  <text x="20" y="119" class="muted">THURSDAY, DECEMBER 4</text>
+  <text x="20" y="151" class="heading">Your home at a glance</text>
+  <text x="20" y="171" class="muted">Everything important, in one place.</text>
+  <rect x="20" y="190" width="168" height="103" rx="14" class="card"/>
+  <rect x="34" y="204" width="30" height="30" rx="9" fill="#e5f1e9"/>
+  <text x="49" y="224" text-anchor="middle" fill="#347c68" font-size="16">▦</text>
+  <text x="34" y="257" fill="#84918d" font-size="10" font-weight="600">TOTAL ITEMS</text>
+  <text x="34" y="281" fill="#203b35" font-size="25" font-weight="700">248</text>
+  <rect x="202" y="190" width="168" height="103" rx="14" class="card"/>
+  <rect x="216" y="204" width="30" height="30" rx="9" fill="#fbf1e3"/>
+  <text x="231" y="224" text-anchor="middle" fill="#bd8141" font-size="16">!</text>
+  <text x="216" y="257" fill="#84918d" font-size="10" font-weight="600">LOW STOCK</text>
+  <text x="216" y="281" fill="#bd8141" font-size="25" font-weight="700">08</text>
+  <rect x="20" y="305" width="350" height="62" rx="13" class="card"/>
+  <rect x="34" y="320" width="33" height="33" rx="10" fill="#eaf0fa"/>
+  <text x="50" y="342" text-anchor="middle" fill="#5476a7" font-size="16">₹</text>
+  <text x="79" y="329" fill="#84918d" font-size="10" font-weight="600">THIS MONTH'S SPENDING</text>
+  <text x="79" y="351" fill="#203b35" font-size="18" font-weight="700">₹12,450</text>
+  <text x="351" y="343" text-anchor="end" fill="#347c68" font-size="11">View →</text>
+  <rect x="20" y="382" width="350" height="70" rx="13" fill="#fff8ec" stroke="#f0e4cd"/>
+  <circle cx="45" cy="416" r="13" fill="#f6e5c7"/>
+  <text x="45" y="421" text-anchor="middle" fill="#a66b2e" font-size="14" font-weight="700">!</text>
+  <text x="68" y="408" fill="#73532c" font-size="12" font-weight="700">8 items running low</text>
+  <text x="68" y="426" fill="#91744f" font-size="10">Check your household stock</text>
+  <text x="348" y="421" text-anchor="end" fill="#9b6c30" font-size="11" font-weight="700">View →</text>
+  <text x="20" y="486" fill="#203b35" font-size="16" font-weight="700">Quick actions</text>
+  <text x="370" y="486" text-anchor="end" fill="#84918d" font-size="10">SHORTCUTS</text>
+  <rect x="20" y="500" width="168" height="62" rx="12" fill="#347c68"/>
+  <text x="37" y="525" fill="#fff" font-size="17">＋</text>
+  <text x="37" y="546" fill="#fff" font-size="12" font-weight="700">Add an item</text>
+  <rect x="202" y="500" width="168" height="62" rx="12" fill="#e9f3ed"/>
+  <text x="219" y="525" fill="#347c68" font-size="17">₹</text>
+  <text x="219" y="546" fill="#28634f" font-size="12" font-weight="700">Record expense</text>
+  <rect x="20" y="572" width="168" height="62" rx="12" fill="#fff" stroke="#e8eeeb"/>
+  <text x="37" y="597" fill="#347c68" font-size="17">↻</text>
+  <text x="37" y="618" fill="#354a42" font-size="12" font-weight="700">Update stock</text>
+  <rect x="202" y="572" width="168" height="62" rx="12" fill="#fff" stroke="#e8eeeb"/>
+  <text x="219" y="597" fill="#5476a7" font-size="17">◷</text>
+  <text x="219" y="618" fill="#354a42" font-size="12" font-weight="700">View activity</text>
+  <text x="20" y="671" fill="#203b35" font-size="16" font-weight="700">Recent activity</text>
+  <text x="370" y="671" text-anchor="end" fill="#347c68" font-size="10" font-weight="700">View all →</text>
+  <circle cx="34" cy="702" r="11" fill="#e5f1e9"/>
+  <text x="34" y="706" text-anchor="middle" fill="#347c68" font-size="10">＋</text>
+  <text x="55" y="699" fill="#354a42" font-size="11" font-weight="600">Rice added to inventory</text>
+  <text x="55" y="715" class="muted">Today · 4:20 PM</text>
+  <text x="355" y="706" text-anchor="end" fill="#354a42" font-size="11">+5 kg</text>
+  <rect x="0" y="748" width="390" height="96" fill="#fff"/>
+  <path d="M0 748H390" stroke="#e8eeeb"/>
+  <rect x="19" y="760" width="61" height="40" rx="11" fill="#e9f4ef"/>
+  <text x="49" y="778" text-anchor="middle" fill="#347c68" font-size="16">⌂</text>
+  <text x="49" y="793" text-anchor="middle" fill="#28634f" font-size="9" font-weight="700">Home</text>
+  <text x="136" y="779" text-anchor="middle" fill="#84918d" font-size="16">▦</text>
+  <text x="136" y="793" text-anchor="middle" fill="#84918d" font-size="9">Inventory</text>
+  <text x="234" y="779" text-anchor="middle" fill="#84918d" font-size="16">₹</text>
+  <text x="234" y="793" text-anchor="middle" fill="#84918d" font-size="9">Money</text>
+  <text x="332" y="779" text-anchor="middle" fill="#84918d" font-size="16">◷</text>
+  <text x="332" y="793" text-anchor="middle" fill="#84918d" font-size="9">Activity</text>
+  <rect x="145" y="833" width="100" height="4" rx="2" fill="#203b35"/>
+</svg>
