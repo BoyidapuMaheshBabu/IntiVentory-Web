@@ -2,7 +2,7 @@
 
 ## Approved Home screen direction
 
-- **Reference:** [Mobile-first Home screen SVG](./home-screen-mobile-first.svg)
+- **Reference:** [Home screen design SVG](./home-inventory-screen.svg)
 - **Status:** Approved design reference; not implemented in the application.
 - **Primary target:** Mobile.
 - **Secondary target:** Desktop, adapted from the mobile information hierarchy.
