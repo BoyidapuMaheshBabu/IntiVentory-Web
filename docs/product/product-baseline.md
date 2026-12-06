@@ -1,6 +1,6 @@
 # IntiVentory — Cross-Platform Product Baseline
 
-**Snapshot date:** 2026-12-06  
+**Snapshot date:** 2026-11-29  
 **Purpose:** Preserve concise cross-platform context and verified implementation boundaries. The Web-specific requirements are authoritative in [docs/product/PRD.md](PRD.md).  
 **Coordination workspace:** [IntiVentory Product HQ](https://github.com/users/BoyidapuMaheshBabu/projects/4)
 
