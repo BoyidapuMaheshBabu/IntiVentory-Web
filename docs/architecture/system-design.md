@@ -6,7 +6,7 @@
 - **Authentication:** Supabase JavaScript client integrated with the authentication UI.
 - **Session management:** `AuthContext` tracks the session, current user, loading state, and sign-out.
 - **Protected application boundary:** `ProtectedRoute` exists; an authenticated product shell and inventory navigation are not yet implemented.
-- **Database:** The checked-in migration creates `public.profiles`, linked to `auth.users), with owner-scoped Row Level Security (RLS) policies and a profile-creation trigger.
+- **Database:** The checked-in migration creates `public.profiles`, linked to `auth.users`, with owner-scoped Row Level Security (RLS) policies and a profile-creation trigger.
 
 ## Product ownership boundary
 
