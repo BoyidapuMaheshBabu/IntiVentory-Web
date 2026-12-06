@@ -160,7 +160,7 @@ Each purchase record must retain its own:
 - Quantity added.
 - Amount spent.
 
-The date, time, and quantity of each purchase must remain available in that product's purchase history. The precise timestamp-generation, timezone, and timestamp-editing rules are still open.
+The date, time, and quantity of each purchase must remain available in that product's activity history. New Purchase/Add and Consume records use today's date by default; users may choose today or one of the previous six calendar dates. Future dates are not allowed. The timezone used to determine calendar-date boundaries remains a technical decision to settle before implementation.
 
 ### 7.2 Consume — record stock usage
 
@@ -190,12 +190,22 @@ The stock balance must never become negative as a result of an accepted Consume 
 
 ### 7.4 Transaction editing and deletion
 
-Version 1 preserves the native Android transaction-correction rules while requiring Web enforcement at the backend:
+Version 1 follows the Android core transaction behaviour while applying a Web-specific **7-day transaction-date window**. The backend must enforce these rules.
+
+**Date entry**
+- Every new Purchase/Add and Consume record defaults to today's date.
+- A user may select today or one of the previous six calendar dates (seven calendar dates in total, including today).
+- Future transaction dates must be rejected.
+- The same date window applies to Purchase/Add and Consume records.
+- The timezone used to determine the current calendar date and the window boundary must be explicitly decided during technical design; the frontend and backend must use the same rule.
 
 **Editing**
-- Any saved Purchase/Add or Consume transaction can be edited regardless of its age.
-- A Purchase/Add edit can change its quantity, compatible measurement unit, amount paid, and transaction date.
-- A Consume edit can change its quantity, compatible measurement unit, and usage date.
+- A saved Purchase/Add or Consume transaction can be edited only while its existing transaction date remains within the same seven-calendar-date window.
+- Once a transaction's existing date falls outside that window, the record becomes read-only in Version 1. This restriction applies to every editable field, not only its date.
+- A user cannot make an out-of-window record editable again by changing its date to a recent date.
+- For an eligible Purchase/Add record, the editable fields are quantity, compatible measurement unit, amount paid, and transaction date.
+- For an eligible Consume record, the editable fields are quantity, compatible measurement unit, and usage date.
+- The replacement transaction date must also remain within the allowed window and cannot be in the future.
 - Editing preserves the transaction's identity and original creation timestamp. The original creation timestamp is immutable.
 - Editing a transaction does not restart or extend its deletion window.
 - The system must recompute affected stock and spending results from the updated transaction.
@@ -206,11 +216,12 @@ Version 1 preserves the native Android transaction-correction rules while requir
 - At or after 30 minutes, deletion must be rejected.
 - The 30-minute limit is measured from the immutable original creation timestamp, not from the purchase/usage date or the last edit.
 - Editing a transaction never resets the deletion window.
+- The 30-minute deletion rule remains separate from the seven-day transaction-date/editing window.
 - A successful deletion removes the transaction and recalculates affected stock and spending totals.
 
 **Backend enforcement**
-- The backend must enforce the edit and deletion rules. Frontend controls may communicate whether deletion is available, but hiding or disabling a button is not the security or integrity boundary.
-- The backend must reject an expired deletion request even if a client bypasses the UI or sends a direct request.
+- The backend must enforce the date-entry window, editing eligibility, and deletion rules. Frontend controls may communicate whether an action is available, but hiding or disabling a control is not the enforcement or integrity boundary.
+- The backend must reject out-of-window dates, edits to out-of-window records, future-dated records, and expired deletion requests even if a client bypasses the UI or sends a direct request.
 - Updates and deletions that affect stock or spending must execute atomically so validation failures cannot leave partially updated records or derived totals.
 
 ## 8. Product details and combined activity history
@@ -283,9 +294,9 @@ This is the existing Android behaviour and the current product reference for Web
 | Add invalid values | Reject missing required values and negative quantity/amount |
 | View a product card | Show the product's current available stock |
 | Consume stock | Decrease the available stock by the consumed quantity |
-| Edit a transaction | Allow editing Purchase/Add and Consume records at any age; preserve the original creation timestamp |
+| Enter a transaction date | Default to today; allow today or the previous six calendar dates; reject future dates |
+| Edit a transaction | Allow editing only while the existing transaction date is within the seven-calendar-date window; preserve the original creation timestamp |
 | Delete a transaction | Allow deletion only within 30 minutes of original creation; enforce the limit on the backend |
-| Invalid transaction correction | Reject an edit atomically if it would make derived stock negative |
 | Consume more than available | Reject the operation and show a red insufficient-stock alert |
 | Open product details | Show product identity, category/type, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
 | Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
@@ -314,7 +325,7 @@ These questions remain open. Kilo Code and other contributors must not invent an
 |---|---|
 | Measurement precision and display | What decimal precision, rounding, and quantity-formatting rules should be used? |
 | Product identity | Can a user create two products with the same name in one category? |
-| Purchase timestamp | Is the date/time always captured automatically? Can it be edited or backdated? Which timezone is used? |
+| Transaction date/timezone | Which timezone determines the seven-calendar-date window and transaction date boundaries? How is transaction time captured and displayed? |
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
 | Product removal | How are products with existing history archived or deleted? |
 | Low stock | What defines low stock for Mass, Liquid, and Count products? Do not assume one universal numeric threshold. |
