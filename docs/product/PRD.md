@@ -319,7 +319,7 @@ The last item needs further product clarification because personal Wi-Fi was men
 
 ## 12. Open product decisions
 
-These questions remain open. Kilo Code and other contributors must not invent answers during implementation.
+These questions remain open. Kilo Code and other contributors must not invent answers during implementation. See the [Open Product & Technical Questions register](open-questions.md) for the consolidated question list, Android-to-Web parity checks, and technical topics. The PRD remains authoritative for approved behaviour.
 
 | Area | Decision still required |
 |---|---|
