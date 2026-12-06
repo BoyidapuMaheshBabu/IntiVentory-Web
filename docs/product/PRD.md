@@ -30,7 +30,7 @@ The Web MVP should enable a user to:
 
 - Maintain one personal inventory of products.
 - Organize products using the four defined categories.
-- Create products with a name, product type, and measurement unit.
+- Create products with a name and measurement unit, within the selected category.
 - Record each stock purchase separately, including its quantity, amount paid, and date/time.
 - Record consumption of an existing product.
 - See the combined current stock for each product.
@@ -97,12 +97,13 @@ The Web edition must provide a clear way to add a product from its category cont
 The user creates a product by entering:
 
 - Product name.
-- Product type.
 - Measurement unit (the owner gave examples such as kilograms and litres).
 
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
-**Open:** The precise meaning and available options for “product type”, the supported unit catalogue, measurement dimensions, and unit-conversion rules must be confirmed before the Web data model is finalized.
+**Clarification:** There is no separate Product Type field. The owner's earlier use of “product type” referred to the product's measurement unit. Category and measurement unit are distinct concepts.
+
+**Open:** The supported unit catalogue, measurement dimensions, and unit-conversion rules must be confirmed before the Web data model is finalized.
 
 ## 6. Product list and current stock
 
@@ -185,7 +186,7 @@ A Web implementation should make product details and history easy to discover an
 The Android reference shows:
 
 1. Product name prominently at the top.
-2. Category and product type beneath the name.
+2. Category and measurement unit beneath the name.
 3. Current available stock.
 4. Total spending for that product.
 5. The selected product's combined chronological activity history below the summary, showing both purchases/additions and consumption.
@@ -236,7 +237,7 @@ This is the existing Android behaviour and the current product reference for Web
 | User action | Required product result |
 |---|---|
 | Open a category | Show products belonging to that category |
-| Add Product | Create a product with name, type, and measurement unit |
+| Add Product | Create a product with a name and measurement unit in its selected category |
 | Add stock | Record quantity and amount as a distinct purchase/addition |
 | Add a free item | Accept the purchase with amount ₹0 |
 | Add invalid values | Reject missing required values and negative quantity/amount |
@@ -268,7 +269,6 @@ These questions remain open. Kilo Code and other contributors must not invent an
 
 | Area | Decision still required |
 |---|---|
-| Product type | What exactly does the product-type field represent, and what options should it contain? |
 | Measurement | Which unit options and measurement dimensions are supported on Web? |
 | Unit conversion | Which units can be converted, and how is precision handled? |
 | Product identity | Can a user create two products with the same name in one category? |
@@ -276,7 +276,7 @@ These questions remain open. Kilo Code and other contributors must not invent an
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
 | Corrections | Can a purchase or Consume record be edited, reversed, archived, or deleted? What happens to stock and spending after a correction? |
 | Product removal | How are products with existing history archived or deleted? |
-| Low stock | What defines low stock for different units and product types? Do not assume one universal numeric threshold. |
+| Low stock | What defines low stock for different measurement units? Do not assume one universal numeric threshold. |
 | Others and services | How should a service-like entry such as Wi-Fi be recorded if it has no stock quantity? |
 | Spending summary | Confirm the Web display, currency formatting, precision, and rounding rules. |
 | Web dashboard | Which additional visualizations or date-range controls, if any, belong in the Web MVP? |
