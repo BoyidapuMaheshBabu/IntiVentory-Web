@@ -186,7 +186,32 @@ Example:
 
 The stock balance must never become negative as a result of an accepted Consume operation.
 
-**Open:** Additional Consume-form validation, concurrency handling, and the full set of transaction-correction rules must be defined during detailed workflow and architecture design.
+**Open:** Additional Consume-form validation and concurrency handling must be defined during detailed workflow and architecture design.
+
+### 7.4 Transaction editing and deletion
+
+Version 1 preserves the native Android transaction-correction rules while requiring Web enforcement at the backend:
+
+**Editing**
+- Any saved Purchase/Add or Consume transaction can be edited regardless of its age.
+- A Purchase/Add edit can change its quantity, compatible measurement unit, amount paid, and transaction date.
+- A Consume edit can change its quantity, compatible measurement unit, and usage date.
+- Editing preserves the transaction's identity and original creation timestamp. The original creation timestamp is immutable.
+- Editing a transaction does not restart or extend its deletion window.
+- The system must recompute affected stock and spending results from the updated transaction.
+- If an edit would cause derived stock to become negative, reject the entire edit atomically. No part of the edit may be saved.
+
+**Deletion**
+- A transaction can be deleted only during the first **30 minutes after its original creation**.
+- At or after 30 minutes, deletion must be rejected.
+- The 30-minute limit is measured from the immutable original creation timestamp, not from the purchase/usage date or the last edit.
+- Editing a transaction never resets the deletion window.
+- A successful deletion removes the transaction and recalculates affected stock and spending totals.
+
+**Backend enforcement**
+- The backend must enforce the edit and deletion rules. Frontend controls may communicate whether deletion is available, but hiding or disabling a button is not the security or integrity boundary.
+- The backend must reject an expired deletion request even if a client bypasses the UI or sends a direct request.
+- Updates and deletions that affect stock or spending must execute atomically so validation failures cannot leave partially updated records or derived totals.
 
 ## 8. Product details and combined activity history
 
@@ -258,6 +283,9 @@ This is the existing Android behaviour and the current product reference for Web
 | Add invalid values | Reject missing required values and negative quantity/amount |
 | View a product card | Show the product's current available stock |
 | Consume stock | Decrease the available stock by the consumed quantity |
+| Edit a transaction | Allow editing Purchase/Add and Consume records at any age; preserve the original creation timestamp |
+| Delete a transaction | Allow deletion only within 30 minutes of original creation; enforce the limit on the backend |
+| Invalid transaction correction | Reject an edit atomically if it would make derived stock negative |
 | Consume more than available | Reject the operation and show a red insufficient-stock alert |
 | Open product details | Show product identity, category/type, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
 | Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
@@ -288,7 +316,6 @@ These questions remain open. Kilo Code and other contributors must not invent an
 | Product identity | Can a user create two products with the same name in one category? |
 | Purchase timestamp | Is the date/time always captured automatically? Can it be edited or backdated? Which timezone is used? |
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
-| Corrections | Can a purchase or Consume record be edited, reversed, archived, or deleted? What happens to stock and spending after a correction? |
 | Product removal | How are products with existing history archived or deleted? |
 | Low stock | What defines low stock for Mass, Liquid, and Count products? Do not assume one universal numeric threshold. |
 | Others and services | How should a service-like entry such as Wi-Fi be recorded if it has no stock quantity? |

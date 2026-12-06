@@ -18,7 +18,7 @@ Vitest and Playwright are possible candidates for unit/component and browser end
 ### 2. Product and category behavior
 
 - The four Web categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
-- Product creation stores the required name, product type, and measurement unit.
+- Product creation stores a product name and one approved measurement dimension: Mass, Liquid, or generic Units; there is no separate Product Type field.
 - A product remains a single inventory item when it has multiple purchase records.
 
 ### 3. Add / purchase behavior
@@ -35,12 +35,19 @@ Vitest and Playwright are possible candidates for unit/component and browser end
 - Reject consumption greater than the available stock and verify the stock balance remains unchanged.
 - Verify the balance after a sequence of purchases and consumption.
 - Test concurrent operations and atomicity when the database design is defined.
+- Edit Purchase/Add records at any age and verify quantity, compatible unit, amount, and transaction date are reflected in stock and spending.
+- Edit Consume records at any age and verify quantity, compatible unit, and usage date are reflected in stock.
+- Reject an edit atomically when it would make derived stock negative; verify the original transaction and stock remain unchanged.
+- Verify edits preserve the original transaction ID and immutable creation timestamp.
 
 ### 5. Product details and history
 
-- Product details display product identity, category/type, current stock, and total purchase spending.
-- Each purchase remains independently visible in product purchase history.
-- Consumption-history presentation is an open product decision and must be tested only after it is defined.
+- Product details display product identity, category, measurement dimension, current stock, and total purchase spending.
+- Product details show Purchase/Add and Consume records together in one chronological activity history.
+- Each purchase remains independently visible, including its date/time, quantity, and amount; each Consume entry shows its date/time and quantity.
+- Verify transaction deletion succeeds within 30 minutes of original creation and is rejected at or after 30 minutes.
+- Verify editing a transaction does not reset or extend its original deletion window.
+- Verify backend deletion enforcement even when a request bypasses frontend controls.
 
 ### 6. Spending calculations
 
