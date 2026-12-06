@@ -16,7 +16,7 @@
 | Telugu name | ఇంటి వెంటరీ |
 | Tagline | మన ఇంటి సరుకులు, మన ఇంటి లెక్కలు. |
 | English meaning | Our household supplies, our household accounts. |
-| Product purpose | Help households organize everyday essentials, stock activity, and purchase spending. |
+| Product purpose | Help an individual manage household items, stock activity, and purchase spending. |
 | Product shape | One product direction expressed through separate Android and Web applications. |
 
 The shared product direction covers keeping track of items, recording purchases or stock additions, recording consumption or stock usage, and understanding purchase spending. The Web edition's specific user and inventory model is defined in its PRD.
