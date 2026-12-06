@@ -7,7 +7,7 @@
 <h1 align="center">IntiVentory Web</h1>
 
 <p align="center">
-  <strong>Online-First Household Inventory &amp; Expense Management</strong><br />
+  <strong>Online-First Personal Inventory &amp; Spending Tracker</strong><br />
   <em>మన ఇంటి సరుకులు, మన ఇంటి లెక్కలు. (Our household supplies, our household accounts.)</em>
 </p>
 
@@ -48,11 +48,11 @@
 
 ## Overview
 
-**IntiVentory Web** is the online-first web edition of IntiVentory, a household-focused product intended to bring everyday essentials, stock activity, and household spending records into one organized place.
+**IntiVentory Web** is an online-first personal inventory and spending-tracking application. It helps an individual understand how much stock they have, record purchases and consumption, inspect product purchase history, and track spending over time.
 
-Households regularly purchase, consume, and replenish groceries, cleaning supplies, and other essentials. Keeping track of what is available and how much is being spent can become difficult when information is scattered across notebooks, messages, and spreadsheets.
+The product addresses two everyday problems: people may not remember how much of an item is currently available, and purchases made on different days across a week or month are difficult to total when records are scattered across notebooks or inconvenient spreadsheets.
 
-IntiVentory aims to make those everyday records easier to manage through a clear, approachable household experience.
+IntiVentory brings product stock, individual purchase records, consumption, and purchase spending together in one simple application.
 
 The web application is being developed as a separate React application with Supabase as its selected backend platform. Its current development focus is the account and authentication foundation.
 
@@ -67,25 +67,24 @@ IntiVentory has two independent application repositories:
 
 Both applications share the IntiVentory product identity, but they have separate codebases and different technical architectures.
 
-> **Cross-platform clarification:** Shared branding does not mean shared accounts or synchronized data. Account compatibility, household membership, and Android–Web synchronization have not yet been designed and implemented for the web edition.
+> **Cross-platform clarification:** The Web edition has its own email-based accounts, with one personal inventory per account. Shared Android–Web accounts, data migration, and synchronization are not assumed or implemented.
 
 ---
 
 ## Product Direction
 
-The web edition is intended to grow into a household workspace for:
+The Web MVP is defined around one personal inventory per email-authenticated account. Its four categories are:
 
-- **Household inventory:** Organize everyday essentials and understand available stock.
-- **Stock activity:** Record items as they are added or used.
-- **Transaction history:** Keep a useful record of household stock changes.
-- **Expense tracking:** Understand household purchase spending over time.
-- **Household access:** Explore an appropriate account and member-sharing model.
+1. **Food & Kitchen**
+2. **Home Care & Cleaning**
+3. **Personal Care & Cosmetics**
+4. **Others** — a flexible catch-all for items that do not fit the first three categories.
 
-These are product goals, not a claim that all of these workflows are already available in this repository. The implementation status is recorded below and in the technical documentation.
+The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): product creation, separate Add/purchase records, Consume operations, combined current stock, product-level purchase history, and current-month purchase spending. These are requirements, not a claim that the inventory workflows are already implemented.
 
 ### Product Principles
 
-1. **Household-first:** Keep common household tasks understandable and low-friction.
+1. **Personal inventory first:** Keep everyday inventory tasks understandable and low-friction.
 2. **Clear records:** Design stock and spending around reliable, traceable records.
 3. **Consistent identity:** Preserve the approved IntiVentory logo, colors, and Telugu tagline.
 4. **Security by design:** Enforce access rules at the backend and database boundary, not only in the UI.
@@ -124,7 +123,7 @@ The migration is present in the repository. Apply and verify migrations in the i
 
 ## Development Status
 
-The following reflects the web repository's implementation boundary as of **29 November 2026**.
+The following reflects the web repository's implementation boundary as of **6 December 2026**.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -133,7 +132,7 @@ The following reflects the web repository's implementation boundary as of **29 N
 | Supabase Auth client integration | 🧩 Integrated | Live email and recovery behavior still requires environment and provider configuration verification |
 | Authentication session context | ✅ Implemented | Initial session loading, auth-state updates, and sign-out |
 | Initial user profile migration | ✅ Added | Profile table, owner-scoped RLS policies, and new-user trigger |
-| Household and member model | ⏳ Not implemented | Membership and shared access rules remain to be designed |
+| Per-account inventory ownership | ✅ Defined | One personal inventory per email-authenticated account; inventory implementation remains pending |
 | Inventory catalogue and stock records | ⏳ Not implemented | Product and stock data model is future work |
 | Add / Use stock workflows | ⏳ Not implemented | No stock movement implementation yet |
 | Expense history and insights | ⏳ Not implemented | No web expense reporting implementation yet |
@@ -168,7 +167,7 @@ flowchart TD
 - **Authentication context:** `AuthContext` loads and listens for Supabase session changes.
 - **Supabase client:** `src/lib/supabase.ts` creates a browser client only when the required environment values are present.
 - **Database foundation:** Supabase migrations define the initial profile table and its user-scoped policies.
-- **Future domain data:** Inventory, stock movement, household membership, and expense data models have not yet been implemented.
+- **Future domain data:** Product, purchase, consumption, and spending data models have not yet been implemented. Their requirements are recorded in the Web PRD.
 
 The project currently uses a React/Vite architecture. A different framework or UI stack should not be assumed from exploratory proposals.
 
@@ -224,13 +223,16 @@ IntiVentory-Web/
 │
 └── docs/
     ├── README.md                  # Technical documentation index
+    ├── product/
+    │   ├── PRD.md                  # Authoritative Web product requirements
+    │   ├── product-baseline.md
+    │   └── money-management.md
     ├── architecture/
     │   └── system-design.md
     ├── design/
     │   └── login-page.md
     ├── security/
-    │   ├── authentication.md
-    │   └── threat-model.md
+    │   └── authentication.md
     ├── api/
     │   └── contracts.md
     ├── operations/
@@ -348,17 +350,17 @@ Database changes belong in version-controlled files under `supabase/migrations/`
 
 ## Security Notes
 
-Authentication and household records require backend-enforced access control.
+Authentication and each user's inventory records require backend-enforced access control.
 
 - **Never commit `.env.local`** or other files containing local credentials.
 - **Never expose a Supabase secret key or legacy `service_role` key** in frontend code, a `VITE_*` variable, or a browser bundle.
 - The Supabase publishable key is designed for browser use; it does not replace database authorization.
 - Enable and verify Row Level Security for every exposed table containing user data.
-- The initial profile migration defines user-scoped policies for `public.profiles`; this does not mean future household or inventory tables are already protected.
+- The initial profile migration defines user-scoped policies for `public.profiles`; this does not mean future inventory or purchase tables are already protected.
 - Do not rely on frontend route guards or form validation as the only security boundary.
 - Verify email confirmation, password recovery redirects, and authentication settings against the actual Supabase environment.
 
-Read [Authentication and Secret Handling](docs/security/authentication.md) and the [Threat Model](docs/security/threat-model.md) before expanding the data model.
+Read [Authentication and Secret Handling](docs/security/authentication.md) before expanding the data model. Design and review an inventory-specific threat model when its data model is defined.
 
 ---
 
@@ -372,7 +374,7 @@ npm run build
 
 This runs TypeScript validation and creates the Vite production build.
 
-An automated unit, integration, or end-to-end test suite has not yet been configured. The documented [Test Strategy](docs/quality/test-strategy.md) identifies important areas for future verification, including authentication behavior, authorization, household data isolation, stock integrity, and expense calculations.
+An automated unit, integration, or end-to-end test suite has not yet been configured. The documented [Test Strategy](docs/quality/test-strategy.md) identifies important areas for future verification, including authentication behavior, per-user data isolation, stock integrity, purchase history, and spending calculations.
 
 Do not treat a successful frontend build as proof that Supabase authentication, database policies, or future business workflows are fully verified.
 
@@ -392,13 +394,13 @@ Do not treat a successful frontend build as proof that Supabase authentication, 
 
 | Document | Description |
 |---|---|
-| [PRODUCT.md](PRODUCT.md) | Product purpose, platform direction, constraints, and brand commitments |
+| [Web PRD](docs/product/PRD.md) | Authoritative product requirements, workflows, validation rules, and open decisions |
+| [PRODUCT.md](PRODUCT.md) | Concise Impeccable context derived from the Web PRD, plus platform and brand constraints |
 | [Cross-Platform Product Baseline](docs/product/product-baseline.md) | Dated overview of Android and Web, verified status, constraints, open questions, and GitHub workflow |
 | [Documentation Index](docs/README.md) | Structure and conventions for web technical documentation |
 | [System Design](docs/architecture/system-design.md) | Current application architecture and implementation boundaries |
 | [Login Page Brief](docs/design/login-page.md) | Authentication experience, layout, states, and visual direction |
 | [Authentication Setup](docs/security/authentication.md) | Environment setup, browser key rules, and auth configuration |
-| [Threat Model](docs/security/threat-model.md) | Security scope and risks to address |
 | [API and Integration Notes](docs/api/contracts.md) | Current integrations and future API decisions |
 | [Environment Guide](docs/operations/environments.md) | Local, preview, and production environment expectations |
 | [Deployment Notes](docs/operations/deployment.md) | Hosting status and deployment requirements |
@@ -420,5 +422,5 @@ Project owner and developer
 <p align="center">
   <strong>IntiVentory</strong><br />
   <em>మన ఇంటి సరుకులు, మన ఇంటి లెక్కలు.</em><br />
-  Built to bring more clarity to everyday household management.
+  Built to bring more clarity to personal inventory and purchase spending.
 </p>
