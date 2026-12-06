@@ -9,6 +9,7 @@ docs/
 ├── README.md
 ├── product/
 │   ├── PRD.md
+│   ├── open-questions.md
 │   ├── product-baseline.md
 │   └── money-management.md
 ├── development/
@@ -38,6 +39,7 @@ docs/
 | Document | Responsibility |
 |---|---|
 | [Product Requirements Document](product/PRD.md) | **Single authoritative source** for IntiVentory Web purpose, user model, categories, workflows, validation, scope, and open product decisions |
+| [Open Product & Technical Questions](product/open-questions.md) | Consolidated working register of unanswered owner decisions, Android-to-Web parity checks, and technical questions; subordinate to the PRD |
 | [PRODUCT.md](../PRODUCT.md) | Concise Impeccable product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
 | [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
 | [Money Management notes](product/money-management.md) | Supporting feature notes and previously discussed dashboard direction; subordinate to the PRD and clearly marks unresolved details |
