@@ -80,7 +80,7 @@ The Web MVP is defined around one personal inventory per email-authenticated acc
 3. **Personal Care & Cosmetics**
 4. **Others** — a flexible catch-all for items that do not fit the first three categories.
 
-The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): product creation, separate Add/purchase records, Consume operations, combined current stock, product-level purchase history, and current-month purchase spending. These are requirements, not a claim that the inventory workflows are already implemented.
+The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): product creation, separate Add/purchase records, Consume operations, combined current stock, combined chronological Purchase/Add and Consume activity history, and current-month purchase spending. These are requirements, not a claim that the inventory workflows are already implemented.
 
 ### Product Principles
 
