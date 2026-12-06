@@ -1,0 +1,319 @@
+# IntiVentory Web — Product Requirements Document
+
+**Product:** IntiVentory Web  
+**Document:** Product Requirements Document (PRD)  
+**Owner:** Mahesh  
+**Baseline recorded:** 2026-12-06  
+**Status:** Owner-described product baseline; Web-specific interaction and technical details remain subject to review  
+**Authority:** This is the single authoritative product-requirements document for IntiVentory Web.
+
+> This PRD records the product purpose and behaviour explained by the product owner. It does not claim that the described inventory workflows are already implemented in the Web application. Items marked **Open** must not be silently decided by an implementation agent.
+
+---
+
+## 1. Product overview
+
+IntiVentory Web is a personal inventory and spending-tracking application. Its initial focus is helping a person manage the items they keep at home, understand how much stock is available, record purchases and consumption, and see how much they spend over time.
+
+The product addresses two everyday problems:
+
+1. A person may not remember how much of an item is currently available at home.
+2. Household items are purchased on different days across a week or month. It is difficult to total and understand that spending when records are scattered across paper notebooks or spreadsheets that are inconvenient to maintain and use.
+
+IntiVentory brings those records into one simple application. Inventory tracking is the central capability; purchase spending is connected to the inventory activity.
+
+The native Android application already implements the original inventory behaviour. Android is a product-behaviour reference for the Web edition, but the Web experience may adapt interactions where that makes the application easier to use. Such adaptations must preserve the approved product behaviour and be reviewed before implementation.
+
+## 2. Product goals
+
+The Web MVP should enable a user to:
+
+- Maintain one personal inventory of products.
+- Organize products using the four defined categories.
+- Create products with a name, product type, and measurement unit.
+- Record each stock purchase separately, including its quantity, amount paid, and date/time.
+- Record consumption of an existing product.
+- See the combined current stock for each product.
+- See an individual product's total purchase spending and purchase history.
+- See the current month's purchase spending from the first day of the month through the current date.
+
+The experience should be simple to understand and convenient to use. It should not require the user to maintain separate paper or spreadsheet records.
+
+## 3. Account and inventory ownership
+
+### 3.1 Account model
+
+- A user registers and signs in using an email-based account.
+- Each account owns exactly **one personal inventory**.
+- Each separately registered account has its own independent inventory and data.
+- An account does not create or switch between multiple inventories.
+
+### 3.2 Collaboration boundary
+
+The Web product is not being defined as a shared, multi-member household-management system.
+
+The MVP does not include:
+- Household invitations or member management.
+- Shared inventory access between accounts.
+- Owner/member roles or household membership permissions.
+- Multiple inventories under one account.
+- Inventory switching.
+
+Do not introduce household, household-membership, or role tables to represent this product model. The underlying user owns their own inventory.
+
+### 3.3 Android and Web boundary
+
+IntiVentory Android and IntiVentory Web are separate application implementations. Android is the reference for existing product behaviour, not evidence that Android and Web share accounts or data. Account compatibility, synchronization, migration of local Android data, and cross-platform data ownership are not part of the currently defined Web MVP.
+
+## 4. Product categories
+
+The Web MVP uses four product categories:
+
+| # | Category | Purpose |
+|---|---|---|
+| 1 | **Food & Kitchen** | Common food, grocery, and kitchen items |
+| 2 | **Home Care & Cleaning** | Cleaning and home-care products |
+| 3 | **Personal Care & Cosmetics** | Personal-care and cosmetic products |
+| 4 | **Others** | A flexible catch-all for items that do not fit the first three categories |
+
+The first three categories are already part of the Android product. The Web MVP adds **Others** so that users are not forced to classify every item into the first three categories.
+
+**Others is simply the flexible fourth category.** It is not a separate business-management mode or a special inventory type. The user decides which category best fits an item.
+
+The product owner mentioned personal items and personal Wi-Fi as examples while explaining the flexibility they want. The category decision alone does not define how a recurring service or an expense with no stock quantity should be recorded; that behaviour remains open (see Section 12).
+
+The current definition names these four categories. Custom category creation, renaming, or deletion has not been decided.
+
+## 5. Product creation
+
+### 5.1 Entry point
+
+In the Android reference behaviour, the user opens a category and uses a small **Add Product (+)** control at the top-right of the category screen.
+
+The Web edition must provide a clear way to add a product from its category context. Whether the exact Android placement is retained on Web is a design decision.
+
+### 5.2 Product information
+
+The user creates a product by entering:
+
+- Product name.
+- Product type.
+- Measurement unit (the owner gave examples such as kilograms and litres).
+
+The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
+
+**Open:** The precise meaning and available options for “product type”, the supported unit catalogue, measurement dimensions, and unit-conversion rules must be confirmed before the Web data model is finalized.
+
+## 6. Product list and current stock
+
+Within a category, the user can see the products belonging to that category.
+
+The product card/name must make the product's **current available stock** visible. The user should not have to open a separate report just to discover the current quantity.
+
+A product represents one inventory item. Repeated purchases of the same product update its combined available quantity; they do not create duplicate product entries for every purchase.
+
+The current stock is the combined result of stock additions and consumption records. The exact database representation and calculation strategy are technical design decisions, but the displayed balance must remain consistent with the recorded operations.
+
+## 7. Stock operations
+
+The Android reference uses two product operations: **Add** and **Consume**.
+
+### 7.1 Add — record a purchase or stock addition
+
+When the user adds stock, they enter:
+
+- Quantity being added.
+- Amount of money spent.
+
+The amount is required, but **zero is valid**. A user may receive an item for free and record the purchase/addition with an amount of ₹0.
+
+Validation requirements confirmed by the product owner:
+
+- Quantity must be entered.
+- Amount must be entered.
+- A negative amount must be rejected.
+- A negative quantity must be rejected.
+- Missing required values must be rejected.
+- A zero amount must be accepted for a free item.
+
+Each Add operation is a separate purchase/addition record. Repeated purchases must remain individually traceable rather than being overwritten or collapsed into one purchase.
+
+Each purchase record must retain its own:
+- Associated product.
+- Date and time.
+- Quantity added.
+- Amount spent.
+
+The date, time, and quantity of each purchase must remain available in that product's purchase history. The precise timestamp-generation, timezone, and timestamp-editing rules are still open.
+
+### 7.2 Consume — record stock usage
+
+When the user consumes a product, they enter the quantity consumed. The available stock is reduced by that amount.
+
+Example:
+
+- Available rice before consumption: 5 kg.
+- Quantity consumed: 3 kg.
+- Remaining stock: 2 kg.
+
+The visible product card must reflect the updated current stock.
+
+### 7.3 Insufficient-stock protection
+
+The system must not allow a user to consume more than the currently available stock.
+
+Example:
+
+- Available stock: 2 kg.
+- User attempts to consume: 3 kg.
+- Expected result: reject the operation, show a clear **red insufficient-stock alert**, and leave the stock unchanged.
+
+The stock balance must never become negative as a result of an accepted Consume operation.
+
+**Open:** Additional Consume-form validation, concurrency handling, and the full set of transaction-correction rules must be defined during detailed workflow and architecture design.
+
+## 8. Product details and purchase history
+
+### 8.1 Android reference interaction
+
+In the Android application, the user long-presses a product name/card to open the details view for that specific product.
+
+A Web implementation should make product details and history easy to discover and use on touch and desktop devices. It does not have to copy a mobile long-press gesture if a different Web interaction is clearer.
+
+### 8.2 Product details information
+
+The Android reference shows:
+
+1. Product name prominently at the top.
+2. Category and product type beneath the name.
+3. Current available stock.
+4. Total spending for that product.
+5. The selected product's purchase history below the summary.
+
+### 8.3 Purchase history
+
+Each purchase should be a separate history entry. For example:
+
+| Purchase date | Quantity | Amount |
+|---|---:|---:|
+| December 1 | 5 kg | ₹300 |
+| December 3 | 2 kg | ₹130 |
+| December 5 | 3 kg | ₹180 |
+| **Total purchased / spent** | **10 kg** | **₹610** |
+
+The example demonstrates the required distinction:
+
+- The product has one combined current-stock value.
+- The three purchases remain three separate records with their own dates, quantities, and spending.
+- The product summary can show total spending derived from its purchase records.
+
+The displayed remaining stock depends on the purchases and any consumption recorded against the product. In the example above, if 3 kg has also been consumed, the remaining stock is 7 kg.
+
+**Open:** Whether Consume records should appear in the same product-history list alongside purchase entries, or in a separate history section, has not yet been decided.
+
+## 9. Home spending dashboard
+
+The Android Home dashboard shows the amount spent on inventory purchases during the **current calendar month so far**.
+
+The reporting period begins on the first day of the current month and ends on the current date.
+
+Example: if today is December 5, the dashboard reports spending from December 1 through December 5—not the entire future month of December.
+
+This total represents the purchase amounts recorded through Add operations during that period. A free purchase recorded as ₹0 contributes no monetary spending, while its quantity still contributes to stock.
+
+This is the existing Android behaviour and the current product reference for Web. The exact Web dashboard layout and whether any additional period controls are needed remain to be evaluated.
+
+## 10. Core product behaviour summary
+
+| User action | Required product result |
+|---|---|
+| Open a category | Show products belonging to that category |
+| Add Product | Create a product with name, type, and measurement unit |
+| Add stock | Record quantity and amount as a distinct purchase/addition |
+| Add a free item | Accept the purchase with amount ₹0 |
+| Add invalid values | Reject missing required values and negative quantity/amount |
+| View a product card | Show the product's current available stock |
+| Consume stock | Decrease the available stock by the consumed quantity |
+| Consume more than available | Reject the operation and show a red insufficient-stock alert |
+| Open product details | Show product identity, category/type, current stock, total spending, and purchase history |
+| Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
+| View Home spending | Show current calendar-month purchase spending through the current date |
+
+## 11. Product scope boundaries
+
+The current product definition focuses on inventory and spending connected to inventory purchases.
+
+The following are not defined as part of this MVP based on the decisions recorded so far:
+
+- Shared or multi-member inventory management.
+- Multiple inventories per account.
+- A dedicated multi-business inventory or business-accounting system.
+- Android–Web synchronization or shared login.
+- Income tracking, budgets, bill management, or a broad personal-finance suite.
+- A separate expense-only workflow for services or recurring costs that do not have stock quantities.
+
+The last item needs further product clarification because personal Wi-Fi was mentioned as an example for the flexible **Others** category. Do not assume that creating the Others category automatically settles how service-only expenses are recorded.
+
+## 12. Open product decisions
+
+These questions remain open. Kilo Code and other contributors must not invent answers during implementation.
+
+| Area | Decision still required |
+|---|---|
+| Product type | What exactly does the product-type field represent, and what options should it contain? |
+| Measurement | Which unit options and measurement dimensions are supported on Web? |
+| Unit conversion | Which units can be converted, and how is precision handled? |
+| Product identity | Can a user create two products with the same name in one category? |
+| Purchase timestamp | Is the date/time always captured automatically? Can it be edited or backdated? Which timezone is used? |
+| Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
+| Product history | Should Consume operations appear in the same history as purchases? |
+| Corrections | Can a purchase or Consume record be edited, reversed, archived, or deleted? What happens to stock and spending after a correction? |
+| Product removal | How are products with existing history archived or deleted? |
+| Low stock | What defines low stock for different units and product types? Do not assume one universal numeric threshold. |
+| Others and services | How should a service-like entry such as Wi-Fi be recorded if it has no stock quantity? |
+| Spending summary | Confirm the Web display, currency formatting, precision, and rounding rules. |
+| Web dashboard | Which additional visualizations or date-range controls, if any, belong in the Web MVP? |
+| Empty/loading/error states | Exact presentation and recovery behaviour for the inventory and dashboard views. |
+
+## 13. Android reference versus Web implementation
+
+The Android application is the behaviour reference for the existing Add, Consume, current-stock, product-detail, purchase-history, and current-month-spending concepts.
+
+The Web edition may improve:
+- Navigation and interaction affordances.
+- Responsive layouts.
+- Product-history discoverability.
+- Form clarity and validation feedback.
+- Loading, empty, and error states.
+
+A Web adaptation must not silently remove or change the underlying product requirements in this PRD. Any material behaviour change must first be proposed to and accepted by the product owner.
+
+The Android app currently has three categories. The Web MVP's four-category definition—including **Others**—is specific to the Web product direction recorded here. Do not assume the Android category set changes automatically.
+
+## 14. Product status and implementation boundary
+
+This PRD records product behaviour; it is not an implementation report.
+
+At the time this baseline was recorded:
+
+| Area | Web status |
+|---|---|
+| Email-based authentication foundation | Existing implementation |
+| One account / one personal inventory requirement | Defined product requirement; inventory model not implemented |
+| Four product categories | Defined product requirement; Web inventory feature not implemented |
+| Product creation | Behaviour defined at product level; Web workflow not implemented |
+| Add and Consume operations | Behaviour defined; Web workflows not implemented |
+| Current-stock display | Behaviour defined; Web feature not implemented |
+| Product purchase history | Behaviour defined; Web feature not implemented |
+| Current-month spending summary | Android reference behaviour recorded; Web dashboard not implemented |
+
+The actual repository code, migrations, tests, and reviewed pull requests determine implementation status. Do not claim a feature is implemented merely because it is described here.
+
+## 15. Change control
+
+- This PRD is the authoritative product-requirements source for IntiVentory Web.
+- Product changes must be reviewed and accepted by Mahesh before they become requirements.
+- Keep proposals and unresolved questions visibly marked as open.
+- Update this PRD when the owner confirms a product decision.
+- Keep architecture, design, roadmap, and agent instructions aligned with this PRD; do not duplicate the full product specification in those files.
+- Android-specific implementation details remain in the Android repository. This PRD defines the Web product direction.

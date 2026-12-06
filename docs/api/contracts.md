@@ -1,36 +1,41 @@
 # API and Integration Notes
 
-**Status: Exploratory only — no custom API contract has been approved or implemented.**
+**Status:** Exploratory technical notes. No custom inventory API contract has been approved or implemented.
 
-## Current implementation
+## Product requirements
 
-- The React/Vite frontend currently uses the Supabase JavaScript client for authentication.
-- No inventory API, stock-movement API, or expense API is implemented.
-- Real Supabase project configuration and live authentication verification remain pending.
+The [Web PRD](../product/PRD.md) is the authoritative source for product workflows and behavior. This document records technical questions only; it must not create new product requirements.
+
+The current frontend uses the Supabase JavaScript client for authentication. No inventory, purchase, consumption, or spending API is implemented.
 
 ## Future workflow areas
 
-The following product workflows are recorded in Notion, but their API boundaries and request/response contracts remain to be designed:
+The product workflows that will require technical design include:
 
-- Inventory item creation, editing, archiving and restoration.
-- Stock additions, stock usage and transaction history.
-- Inventory-linked spending and reporting.
+- Product creation and retrieval within the user's single personal inventory.
+- Add operations that retain separate purchase records.
+- Consume operations that reduce available stock and reject insufficient-stock requests.
+- Product-level current-stock and purchase-history views.
+- The Home current-month purchase-spending summary.
 
-These are workflow areas, not approved endpoint paths, HTTP methods or payload definitions. Do not implement the example routes from earlier drafts as settled contracts.
+These are workflow areas, not approved endpoint paths, HTTP methods, database tables, or payload definitions.
 
 ## Open technical decisions
 
-- Whether each operation should use the Supabase client directly, database functions, server-side routes, or another suitable boundary.
-- Database schema, transaction model and atomic stock-operation behavior.
-- Row Level Security policies and household data isolation.
+- Whether the frontend should use Supabase queries directly, database functions, server-side routes, or another boundary for each operation.
+- Product, purchase, and consumption data schema.
+- How current stock is calculated and protected against concurrent updates.
+- Atomicity and validation for Add and Consume operations.
+- User-owned data isolation and inventory-specific Row Level Security (RLS) policies.
 - Input-validation approach and whether a schema library is needed.
-- Request/response shapes, error conventions and versioning, if a custom API is required.
+- Error conventions and request/response shapes, if a custom API is required.
 
-Track proposals and accepted decisions in Notion before implementing them.
+Do not design household, household-member, role, or shared-inventory resources. The PRD defines one personal inventory per authenticated account.
 
 ## Security constraints
 
 - Never expose Supabase service-role credentials in browser code.
 - Enforce authorization at the database/server boundary, not only in the frontend.
+- Scope each user's inventory data to the authenticated owner.
 - Validate untrusted input at the appropriate trust boundary.
-- Test cross-household data isolation if and when the chosen architecture requires it.
+- Test that one account cannot read or modify another account's inventory or purchase records.

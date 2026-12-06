@@ -1,46 +1,59 @@
 # Test Strategy
 
-## Tools
+**Status:** Planning guidance. No automated test suite is currently configured.
 
-- **Vitest** — Unit and integration tests
-- **Playwright** — End-to-end browser workflows
+## Tooling
 
-## Current State
+Vitest and Playwright are possible candidates for unit/component and browser end-to-end tests. Their adoption and configuration remain to be decided in the relevant implementation phase.
 
-No tests implemented yet. Will begin when first backend code is written.
+## Test priorities
 
-## Priority Areas
+### 1. Authentication and account isolation
 
-1. **Authorization & Data Isolation**
-   - RLS policy enforcement
-   - Cross-household access attempts
-   - Session revocation on household deletion
+- Sign-up, email-based sign-in, password recovery/update, session persistence, and sign-out.
+- Verify that each authenticated account can access only its own inventory and records.
+- Verify that one account cannot read or modify another account's products, purchases, or consumption records.
+- Verify inventory-specific Row Level Security policies once those tables exist.
 
-2. **Stock Movement Integrity**
-   - Atomic add/use operations
-   - Negative stock rejection (concurrent)
-   - Current stock consistency
+### 2. Product and category behavior
 
-3. **Authentication Flows**
-   - Sign-up, email verification, sign-in
-   - Password reset and update
-   - Rate limiting and network failure handling
+- The four Web categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
+- Product creation stores the required name, product type, and measurement unit.
+- A product remains a single inventory item when it has multiple purchase records.
 
-4. **Expense Calculations**
-   - Inventory-linked spending totals
-   - Category/monthly/custom-range reports
+### 3. Add / purchase behavior
 
-## Conventions
+- Quantity and amount are required.
+- Amount ₹0 is valid for a free item.
+- Reject missing required values and negative quantity or amount.
+- Keep each Add operation as a distinct record with its own date/time, quantity, and amount.
+- Verify purchase totals and current stock remain consistent after repeated additions.
 
-- Test files: `*.test.ts` or `*.test.tsx`
-- Colocate with source or `__tests__/` folders
-- AAA pattern (Arrange, Act, Assert)
-- Test failure/recovery paths, not only happy paths
+### 4. Consume and stock integrity
 
-## CI Integration
+- Consumption reduces the current available quantity.
+- Reject consumption greater than the available stock and verify the stock balance remains unchanged.
+- Verify the balance after a sequence of purchases and consumption.
+- Test concurrent operations and atomicity when the database design is defined.
 
-*To be configured when tests exist*
+### 5. Product details and history
 
-- Run on PR
-- Block merge on failure
-- Coverage thresholds (TBD)
+- Product details display product identity, category/type, current stock, and total purchase spending.
+- Each purchase remains independently visible in product purchase history.
+- Consumption-history presentation is an open product decision and must be tested only after it is defined.
+
+### 6. Spending calculations
+
+- The Home summary uses the current calendar month from its first day through the current date.
+- Include amounts from purchase/Add records in the correct date period.
+- A ₹0 purchase changes stock but adds no monetary spending.
+- Verify date boundaries, timestamp/timezone behavior, rounding, and empty states after those rules are confirmed.
+
+## Conventions to decide during test setup
+
+- Test file naming: `*.test.ts` or `*.test.tsx`.
+- Colocation versus a dedicated test directory.
+- CI integration and merge-blocking checks.
+- Coverage expectations.
+
+Do not write tests for unapproved product behavior as though it were a requirement. Use the [Web PRD](../product/PRD.md) as the source of truth, and extend this strategy when the owner confirms additional rules.

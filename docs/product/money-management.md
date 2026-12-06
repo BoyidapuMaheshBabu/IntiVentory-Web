@@ -2,20 +2,20 @@
 
 **Application:** IntiVentory Web  
 **Area:** Money Management  
-**Status:** Recorded product direction; detailed behavior and data rules are still being refined.  
-**Last updated:** 2026-12-01
+**Status:** Supporting feature notes; detailed Web behavior and data rules remain under review.  
+**Last updated:** 2026-12-06
 
-> This document captures the product direction discussed so far. It is not evidence that Money Management has been implemented. Keep confirmed direction separate from open decisions, and update this document as the product owner makes those decisions.
+> The [Web PRD](PRD.md) is the single authoritative source for product requirements. This file preserves more detailed Money Management dashboard notes and earlier proposals; it does not override the PRD or establish that the feature is implemented. Where the documents differ, follow the PRD and ask the product owner about any unclear requirement.
 
 ---
 
 ## 1. Product purpose
 
-Money Management should help a household answer one central question:
+Money Management should help the user answer one central question:
 
 **“How am I spending my money?”**
 
-The experience is primarily about understanding household spending: how much was spent during a selected period, how spending changed over time, and how that spending is distributed.
+The experience is primarily about understanding the user's spending: how much was spent during a selected period, how spending changed over time, and how that spending is distributed.
 
 Do not expand this scope into income management, budgets, bill management, or other financial features unless those are explicitly decided later.
 
@@ -100,7 +100,7 @@ The Home/Overview dashboard should provide a compact view of the **actual curren
 The dedicated Money Management page provides the detailed overview and analysis for the selected date range.
 
 Keep these purposes distinct:
-- **Home/Overview:** A quick view of the current month's household spending.
+- **Home/Overview:** A quick view of the current month's purchase spending.
 - **Money Management:** Detailed spending analysis for the selected period.
 
 The exact number of cards, chart previews, and metrics on Home remain to be refined against the approved responsive dashboard references.
@@ -117,7 +117,7 @@ These are product-level expectations for future implementation, not claims about
 - If no matching records exist, show a clear empty state instead of misleading zero-filled or fabricated activity.
 - Provide clear loading and error feedback when dashboard data is being refreshed or cannot be retrieved.
 
-The authoritative source for a spending record, its relationship to stock purchases, and the rules for corrections or deleted transactions still need to be defined.
+For the Home current-month summary, the Android reference uses amounts entered through Add/purchase operations. The authoritative source for the dedicated Money Management dashboard, any service-only expenses, and the rules for corrections or deleted transactions still need to be defined.
 
 ---
 
@@ -134,7 +134,7 @@ Do not silently decide these details during implementation:
 | Weekly boundaries | Calendar weeks or consecutive seven-day groups within the selected range |
 | Additional filters | Whether category or product filters are needed |
 | Calculation rules | Handling of edited, deleted, refunded, or corrected purchase records |
-| Currency and precision | Display and rounding rules for household amounts |
+| Currency and precision | Display and rounding rules for displayed amounts |
 
 Income tracking, budgeting, and broader personal-finance features are not part of the recorded scope at this stage.
 
@@ -159,6 +159,6 @@ These criteria describe the intended product experience. They do not indicate th
 
 ## 8. Related references
 
-- [Responsive dashboard design references](https://github.com/BoyidapuMaheshBabu/IntiVentory-Web/blob/design/mobile-settings-dashboard-reference/docs/design/dashboard-responsive-reference.md) — visual reference for the Home/Overview layout on the design-reference branch.
+- [Home inventory screen reference](../design/home-inventory-screen.svg) — an existing mobile-first visual reference; its current labels require review against the Web PRD before implementation.
 - [Cross-platform product baseline](product-baseline.md) — shared IntiVentory product context and the distinction between the Android and Web applications.
 - [Web product context](../../PRODUCT.md) — Web application purpose, platform direction, and constraints.

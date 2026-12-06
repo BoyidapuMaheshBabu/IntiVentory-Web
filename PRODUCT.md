@@ -8,33 +8,38 @@ web
 
 ## Stack
 
-React (selected frontend) and Supabase (selected managed backend with PostgreSQL). Vite and TypeScript are used for the initial local application scaffold.
+React and TypeScript with Vite; Supabase is the selected managed backend platform with PostgreSQL.
 
 ## Users
 
-Households that want to keep everyday household essentials, stock changes, and spending records organized. Detailed account roles and household-sharing permissions remain open decisions.
+An individual user signs in with an email-based account. Each account owns exactly one personal inventory. Each registered user has an independent inventory; shared household membership, invitations, roles, and multiple inventories per account are outside the Web MVP.
 
 ## Product Purpose
 
-IntiVentory Web is an online-first household inventory and expense management application. It is intended to help people see what household essentials are available, record items as they are added or used, and keep household spending records together.
+IntiVentory Web is a personal inventory and spending-tracking application. It helps a user understand the stock they have, record separate purchases and consumption, inspect product-level stock and purchase history, and see current-month purchase spending.
+
+The problem, product scope, confirmed workflows, validation rules, and open decisions are maintained in the authoritative [Web PRD](docs/product/PRD.md).
 
 ## Positioning
 
-A household-focused place for everyday stock and expense records, using the IntiVentory identity shared with its separate Android companion application.
+A simple way to manage household items and their purchase spending, with a flexible fourth category for items that do not fit the three predefined categories.
 
 ## Operating Context
 
-The web edition is a separate application from IntiVentory Android. The web edition starts online-first and cloud-based. The Android edition is an existing offline-first native application. Shared account access, cloud synchronization, and cross-platform data ownership are not yet defined and must not be assumed.
+IntiVentory Web is a separate online-first application from the native IntiVentory Android application. Android provides a reference for existing inventory behavior; account sharing, data migration, and Android–Web synchronization are not assumed.
 
-## Capabilities and Constraints
+## Product Capabilities and Constraints
 
-- Initial product areas include household essentials, available stock, add/use records, and household expense history.
-- The first requested web surface is the authentication entry page.
-- Supabase is the selected backend platform; PostgreSQL is its database.
-- Development and verification should happen locally before public deployment.
-- The project budget target is ₹0; select free tools and tiers only, and check quotas, sleep/pausing behavior, and billing conditions before relying on hosted services.
-- Offline web access and synchronization are future considerations, not initial-scope commitments.
-- Household membership model, roles, and shared access rules remain open decisions.
+- The Web MVP defines four categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
+- The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
+- Add records require quantity and amount; ₹0 is valid for free items; missing required values and negative quantity/amount must be rejected.
+- Consume must reject a quantity greater than available stock and show an insufficient-stock alert.
+- Each purchase remains a distinct dated/time-stamped record; repeated purchases contribute to combined current stock and product purchase spending.
+- The Home spending reference is current-calendar-month purchase spending from the first day through the current date. The exact Web adaptation remains open.
+- Do not introduce a multi-member household model, household invitations/roles, multiple inventories per account, or a dedicated multi-business inventory mode.
+- Do not assume how service-only expenses (for example, Wi-Fi with no stock quantity) are represented; this remains an open product decision in the PRD.
+- Supabase is the selected backend platform. Inventory schema, stock-operation implementation, and inventory-specific RLS are not yet implemented.
+- Keep the project within the ₹0 budget target; check quotas and billing conditions before relying on hosted services.
 
 ## Brand Commitments
 
@@ -45,17 +50,20 @@ The web edition is a separate application from IntiVentory Android. The web edit
 - Preserve the existing Deep Teal, Soft Sage, Warm Mist, Clean White, Forest Charcoal, and Muted Sage-Gray palette.
 - The login page visual personality is calm and uncluttered, with a split layout on larger screens.
 
-## Evidence on Hand
+## Evidence and Status
 
-- The repository README describes the web edition's purpose and online-first starting direction.
-- The documentation README records the approved login-page direction and shared identity.
+- The [Web PRD](docs/product/PRD.md) records the product owner's stated requirements and open decisions.
+- The native Android application is an existing product-behavior reference; its implementation must not be confused with Web implementation.
+- The Web repository currently contains the authentication foundation. Inventory and spending workflows described in the PRD are not yet implemented.
 - The approved app icon and full logo SVGs are stored in the documentation assets folder.
-- The Android repository contains the source branding guide. No web product usage data, customer testimonials, or performance claims have been supplied.
+- No web product usage data, customer testimonials, or performance claims have been supplied.
 
 ## Product Principles
 
-- Keep household tasks clear and low-friction.
-- Preserve consistency with the approved IntiVentory identity across platforms.
-- Do not claim cross-device synchronization until it is designed and implemented.
+- Keep everyday inventory tasks clear and low-friction.
+- Make stock and purchase records traceable.
+- Distinguish each purchase event from the product's aggregated current stock.
+- Treat the product owner's PRD as authoritative; keep proposals and unanswered questions clearly marked.
+- Preserve the IntiVentory identity across the separate applications without assuming shared accounts or synchronized data.
 - Keep private credentials out of browser code and source control.
 - Prefer local development and free tooling; do not incur paid usage without explicit approval.

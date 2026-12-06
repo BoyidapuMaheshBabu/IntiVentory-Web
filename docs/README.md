@@ -1,6 +1,6 @@
 # IntiVentory Web Documentation
 
-This folder contains the cross-platform product baseline and the technical documentation for the Web application. Platform-specific implementation details remain in their respective repositories.
+This folder contains the authoritative Web product requirements and supporting technical documentation. The product specification, implementation details, design references, and working process have separate responsibilities.
 
 ## Structure
 
@@ -8,6 +8,7 @@ This folder contains the cross-platform product baseline and the technical docum
 docs/
 ├── README.md
 ├── product/
+│   ├── PRD.md
 │   ├── product-baseline.md
 │   └── money-management.md
 ├── development/
@@ -15,10 +16,11 @@ docs/
 ├── architecture/
 │   └── system-design.md
 ├── design/
+│   ├── README.md
+│   ├── home-inventory-screen.svg
 │   └── login-page.md
 ├── security/
-│   ├── authentication.md
-│   └── threat-model.md
+│   └── authentication.md
 ├── api/
 │   └── contracts.md
 ├── operations/
@@ -31,27 +33,28 @@ docs/
     └── intiventory-logo.svg
 ```
 
-Only directories containing tracked documentation are shown above. Add new folders when an approved, useful document exists; avoid empty placeholder directories.
+## Source of Truth and Document Responsibilities
 
-## Where Information Belongs
-
-- **GitHub Projects:** Cross-repository planning, priorities, work status, roadmap views, and delivery coordination.
-- **Product baseline:** [product/product-baseline.md](product/product-baseline.md) is the dated overview of the shared product, both application repositories, verified implementation status, current constraints, and open product questions.
-- **Money Management product knowledge:** [product/money-management.md](product/money-management.md) records the Web spending-dashboard direction, shared date-range behavior, and decisions still open. It is product context, not an implementation-status report.
-- **Owner-led working approach:** [development/working-approach.md](development/working-approach.md) records the required phase-planning, Penpot review, branch, implementation, and merge approval workflow. Repository-level agent instructions are in [AGENTS.md](../AGENTS.md).
-- **Web-specific product context:** The root [PRODUCT.md](../PRODUCT.md) records the Web application's purpose, platform direction, and current constraints.
-- **Web technical docs:** This folder records the Web implementation, architecture, design, security, API boundaries, operations, and quality guidance.
-- **Android technical and product records:** Requirements, architecture, roadmap, progress, and verification evidence remain in the [IntiVentory-Android repository](https://github.com/BoyidapuMaheshBabu/IntiVentory-Android).
-
-Keep proposals visibly distinct from implemented behavior and accepted decisions. The product baseline is a navigation and context layer; it does not replace detailed specifications or Git history.
+| Document | Responsibility |
+|---|---|
+| [Product Requirements Document](product/PRD.md) | **Single authoritative source** for IntiVentory Web purpose, user model, categories, workflows, validation, scope, and open product decisions |
+| [PRODUCT.md](../PRODUCT.md) | Concise Impeccable product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
+| [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
+| [Money Management notes](product/money-management.md) | Supporting feature notes and previously discussed dashboard direction; subordinate to the PRD and clearly marks unresolved details |
+| [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
+| [API and integration notes](api/contracts.md) | Exploratory integration boundaries; no proposed contract is approved until designed |
+| [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
+| [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
+| [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
 
 ## Shared Product Identity
 
-IntiVentory Android and IntiVentory Web are two applications for the same product.
+IntiVentory Android and IntiVentory Web share the product identity but remain separate application implementations.
 
 - Reuse the existing IntiVentory brand identity and app icon from the Android project.
 - Do not invent a separate web logo or create a replacement icon.
-- Keep the same brand identity across platforms while adapting layouts and interactions to each platform.
+- Keep the brand identity consistent while adapting layouts and interactions to each platform.
+- Do not assume shared accounts, data synchronization, or cross-platform migration.
 
 ## Shared Brand Assets
 
@@ -64,4 +67,4 @@ These are reused as-is. Do not generate or substitute a different logo. Any futu
 
 ## Working Principle
 
-Keep technical documentation synchronized with the code that actually exists. Use GitHub Issues for actionable work, Pull Requests for reviewed changes, and the Product HQ Project for cross-repository coordination.
+Keep technical documentation synchronized with the code that actually exists. Keep the Web PRD as the single product requirements authority. Use GitHub Issues for actionable work, Pull Requests for reviewed changes, and the Product HQ Project for cross-repository coordination.
