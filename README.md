@@ -134,8 +134,8 @@ The following reflects the web repository's implementation boundary as of **6 De
 | Initial user profile migration | ✅ Added | Profile table, owner-scoped RLS policies, and new-user trigger |
 | Per-account inventory ownership | ✅ Defined | One personal inventory per email-authenticated account; inventory implementation remains pending |
 | Inventory catalogue and stock records | ⏳ Not implemented | Product and stock data model is future work |
-| Add / Use stock workflows | ⏳ Not implemented | No stock movement implementation yet |
-| Expense history and insights | ⏳ Not implemented | No web expense reporting implementation yet |
+| Add / Consume stock workflows | ⏳ Not implemented | No stock movement implementation yet |
+| Current-month purchase spending summary | ⏳ Not implemented | Android reference is recorded in the PRD; Web dashboard remains pending |
 | Automated test suite | ⏳ Not configured | Test strategy is documented; test tooling is not yet established |
 | Production deployment | ⏳ Not configured | Hosting decision and deployment pipeline remain open |
 
@@ -230,6 +230,8 @@ IntiVentory-Web/
     ├── architecture/
     │   └── system-design.md
     ├── design/
+    │   ├── README.md
+    │   ├── home-inventory-screen.svg
     │   └── login-page.md
     ├── security/
     │   └── authentication.md
