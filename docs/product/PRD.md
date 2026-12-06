@@ -100,7 +100,7 @@ The user creates a product by entering:
 - Quantity measurement dimension and supported entry unit:
   - **Mass:** grams (g) or kilograms (kg).
   - **Liquid:** millilitres (ml) or litres (L).
-  - **Count:** a count of individual items (for example, the number of soaps).
+  - **Count / Units:** a whole-number count of individual items. All countable products use the same generic **Units** measurement, regardless of what the item is (for example, 2 shampoo bottles, 3 soap bars, or 1 packet are recorded as 2, 3, or 1 Units). Do not introduce separate measurement labels such as bottles, bars, or packets in Version 1.
 
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
@@ -111,10 +111,12 @@ The product is created separately from a stock purchase. Creating a product esta
 - Every product is measured using one of three dimensions: **Mass**, **Liquid**, or **Count**.
 - Mass quantities can be entered in grams (g) or kilograms (kg).
 - Liquid quantities can be entered in millilitres (ml) or litres (L).
-- Count quantities are entered as a number of individual items, such as soaps.
+- Count quantities use one generic **Units** measurement and whole-number quantities only. Product packaging or item nouns (bottle, bar, packet, piece, etc.) do not create separate measurement units in Version 1.
 - The application must keep quantities within the correct dimension and calculate combined stock consistently when supported units are mixed (for example, grams with kilograms, or millilitres with litres).
 
 The user wants this focused three-dimension scope for the initial version; do not expand it into a larger measurement catalogue without approval.
+
+**Version 1 count boundary:** Use the generic label **Units** for every countable product. Users enter whole-number quantities; do not provide item-specific count labels (such as bottles, bars, or packets). Descriptive count labels are deferred as a possible later-version enhancement and are not part of Version 1.
 
 **Still open:** Internal/base-unit representation, decimal precision, rounding, and how quantities should be formatted for display. These are technical/detail decisions and must not be silently assumed.
 
