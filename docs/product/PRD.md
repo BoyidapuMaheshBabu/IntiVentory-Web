@@ -34,7 +34,7 @@ The Web MVP should enable a user to:
 - Record each stock purchase separately, including its quantity, amount paid, and date/time.
 - Record consumption of an existing product.
 - See the combined current stock for each product.
-- See an individual product's total purchase spending and purchase history.
+- See an individual product's total purchase spending and a combined chronological activity history containing both purchases/additions and consumption.
 - See the current month's purchase spending from the first day of the month through the current date.
 
 The experience should be simple to understand and convenient to use. It should not require the user to maintain separate paper or spreadsheet records.
@@ -172,7 +172,7 @@ The stock balance must never become negative as a result of an accepted Consume 
 
 **Open:** Additional Consume-form validation, concurrency handling, and the full set of transaction-correction rules must be defined during detailed workflow and architecture design.
 
-## 8. Product details and purchase history
+## 8. Product details and combined activity history
 
 ### 8.1 Android reference interaction
 
@@ -188,28 +188,36 @@ The Android reference shows:
 2. Category and product type beneath the name.
 3. Current available stock.
 4. Total spending for that product.
-5. The selected product's purchase history below the summary.
+5. The selected product's combined chronological activity history below the summary, showing both purchases/additions and consumption.
 
-### 8.3 Purchase history
+### 8.3 Combined chronological activity history
 
-Each purchase should be a separate history entry. For example:
+The product details view must show **both Purchase/Add and Consume activity together in one chronological history**. The user should be able to understand what was added to the product and what was consumed without having to look in unrelated places.
 
-| Purchase date | Quantity | Amount |
-|---|---:|---:|
-| December 1 | 5 kg | ₹300 |
-| December 3 | 2 kg | ₹130 |
-| December 5 | 3 kg | ₹180 |
-| **Total purchased / spent** | **10 kg** | **₹610** |
+Each activity remains a separate record and must be identifiable by its type:
+
+- **Purchased / Add:** show the date and time, quantity added, and amount spent.
+- **Consumed:** show the date and time and quantity consumed.
+
+For example:
+
+| Date | Activity | Quantity | Amount |
+|---|---|---:|---:|
+| December 1 | Purchased / Add | +5 kg | ₹300 |
+| December 3 | Consumed | −2 kg | — |
+| December 5 | Purchased / Add | +3 kg | ₹180 |
 
 The example demonstrates the required distinction:
 
 - The product has one combined current-stock value.
-- The three purchases remain three separate records with their own dates, quantities, and spending.
-- The product summary can show total spending derived from its purchase records.
+- Purchases remain separate records with their own dates, quantities, and amounts.
+- Consumption remains separate from purchases and records the quantity used.
+- Product total spending is derived from purchase/Add records only. A Consume record does not add to purchase spending.
+- Current stock reflects additions minus consumption.
 
-The displayed remaining stock depends on the purchases and any consumption recorded against the product. In the example above, if 3 kg has also been consumed, the remaining stock is 7 kg.
+The product activity history must preserve the distinction between the two activity types while presenting them together chronologically.
 
-**Open:** Whether Consume records should appear in the same product-history list alongside purchase entries, or in a separate history section, has not yet been decided.
+**UI/UX note (not an implementation decision):** Compact filters such as All, Purchased, and Consumed were discussed as one possible way to let users focus on a single activity type. This was an example only, not an approved UI design or committed requirement. Kilo Code and designers must not treat these specific buttons, labels, or controls as a fixed implementation plan. The final Web interaction remains a design decision.
 
 ## 9. Home spending dashboard
 
@@ -235,7 +243,7 @@ This is the existing Android behaviour and the current product reference for Web
 | View a product card | Show the product's current available stock |
 | Consume stock | Decrease the available stock by the consumed quantity |
 | Consume more than available | Reject the operation and show a red insufficient-stock alert |
-| Open product details | Show product identity, category/type, current stock, total spending, and purchase history |
+| Open product details | Show product identity, category/type, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
 | Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
 | View Home spending | Show current calendar-month purchase spending through the current date |
 
@@ -266,7 +274,6 @@ These questions remain open. Kilo Code and other contributors must not invent an
 | Product identity | Can a user create two products with the same name in one category? |
 | Purchase timestamp | Is the date/time always captured automatically? Can it be edited or backdated? Which timezone is used? |
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
-| Product history | Should Consume operations appear in the same history as purchases? |
 | Corrections | Can a purchase or Consume record be edited, reversed, archived, or deleted? What happens to stock and spending after a correction? |
 | Product removal | How are products with existing history archived or deleted? |
 | Low stock | What defines low stock for different units and product types? Do not assume one universal numeric threshold. |
@@ -304,7 +311,7 @@ At the time this baseline was recorded:
 | Product creation | Behaviour defined at product level; Web workflow not implemented |
 | Add and Consume operations | Behaviour defined; Web workflows not implemented |
 | Current-stock display | Behaviour defined; Web feature not implemented |
-| Product purchase history | Behaviour defined; Web feature not implemented |
+| Product activity history (purchases and consumption) | Behaviour defined; Web feature not implemented |
 | Current-month spending summary | Android reference behaviour recorded; Web dashboard not implemented |
 
 The actual repository code, migrations, tests, and reviewed pull requests determine implementation status. Do not claim a feature is implemented merely because it is described here.
