@@ -447,7 +447,7 @@ function App() {
                   </button>
                 </div>
 
-                {showConfirmation && (
+                {showConfirmation && passwordStrength && (
                   <div className="password-feedback-block">
                     <div
                       className="password-strength"
@@ -456,33 +456,29 @@ function App() {
                       aria-label="Password strength"
                       aria-valuemin={0}
                       aria-valuemax={4}
-                      aria-valuenow={passwordStrength?.score ?? 0}
-                      aria-valuetext={passwordStrength?.label ?? ""}
-                      hidden={!passwordStrength}
+                      aria-valuenow={passwordStrength.score}
+                      aria-valuetext={passwordStrength.label}
                     >
                       <div className="password-strength-label">
                         <span>Password strength</span>
-                        <span className={"password-strength-value strength-" + (passwordStrength?.className ?? "weak")}>
-                          {passwordStrength?.label ?? "Weak"}
+                        <span className={"password-strength-value strength-" + passwordStrength.className}>
+                          {passwordStrength.label}
                         </span>
                       </div>
                       <div className="password-strength-meter" aria-hidden="true">
                         <span
                           className={
-                            "password-strength-fill strength-" +
-                            (passwordStrength?.className ?? "weak")
+                            "password-strength-fill strength-" + passwordStrength.className
                           }
-                          style={{ width: passwordStrength ? (passwordStrength.score / 4) * 100 : 0 }}
+                          style={{ width: (passwordStrength.score / 4) * 100 }}
                         />
                       </div>
                     </div>
 
                     <p className="field-hint" id="password-guidance">
-                      {!password ? (
-                        "Use at least 8 characters with a mix of letters and numbers."
-                      ) : password.length < 8 ? (
+                      {password.length < 8 ? (
                         `At least 8 characters required (${8 - password.length} more needed).`
-                      ) : passwordStrength && passwordStrength.score < 3 ? (
+                      ) : passwordStrength.score < 3 ? (
                         "Add uppercase letters, numbers, or symbols for a stronger password."
                       ) : (
                         "Good household password."
