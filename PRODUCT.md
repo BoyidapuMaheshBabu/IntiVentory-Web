@@ -34,6 +34,8 @@ IntiVentory Web is a separate online-first application from the native IntiVento
 - The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
 - Add records require quantity and amount; ₹0 is valid for free items; missing required values and negative quantity/amount must be rejected.
 - Consume must reject a quantity greater than available stock and show an insufficient-stock alert.
+- Saved Purchase/Add and Consume transactions can be edited at any age; edits preserve the immutable original creation timestamp and are rejected atomically if they would make stock negative.
+- A transaction can be deleted only within 30 minutes of original creation. The backend must enforce this limit; editing never resets the deletion window.
 - Each purchase remains a distinct dated/time-stamped record; repeated purchases contribute to combined current stock and product purchase spending.
 - The Home spending reference is current-calendar-month purchase spending from the first day through the current date. The exact Web adaptation remains open.
 - Do not introduce a multi-member household model, household invitations/roles, multiple inventories per account, or a dedicated multi-business inventory mode.
