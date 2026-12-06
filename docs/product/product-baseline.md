@@ -1,7 +1,7 @@
 # IntiVentory — Cross-Platform Product Baseline
 
-**Snapshot date:** 2026-11-29  
-**Purpose:** Establish the current, evidence-based starting point for planning and research across the IntiVentory applications.  
+**Snapshot date:** 2026-12-06  
+**Purpose:** Preserve concise cross-platform context and verified implementation boundaries. The Web-specific requirements are authoritative in [docs/product/PRD.md](PRD.md).  
 **Coordination workspace:** [IntiVentory Product HQ](https://github.com/users/BoyidapuMaheshBabu/projects/4)
 
 > This is a dated baseline, not a promise that every planned capability exists. Update it when implementation or an accepted product decision changes. Keep platform-specific implementation details in their own repositories.
@@ -19,7 +19,7 @@
 | Product purpose | Help households organize everyday essentials, stock activity, and purchase spending. |
 | Product shape | One product direction expressed through separate Android and Web applications. |
 
-The established household workflows include keeping track of household products, recording purchases or stock additions, recording consumption or stock usage, and understanding purchase spending.
+The shared product direction covers keeping track of items, recording purchases or stock additions, recording consumption or stock usage, and understanding purchase spending. The Web edition's specific user and inventory model is defined in its PRD.
 
 ## 2. Repositories and platform boundaries
 
@@ -34,7 +34,7 @@ Both applications share the approved IntiVentory product identity. They do **not
 - Android and Web use the same login or account.
 - Android data automatically appears in the Web application.
 - Web data is available offline or synchronizes back to Android.
-- Household membership and shared-access permissions are already defined across platforms.
+- Do not assume shared household membership or shared access in the Web edition; its PRD defines one personal inventory per account and excludes collaboration.
 
 The Android architecture is intentionally local-first and has no remote backend or network communication. The Web application is a separate online-first implementation.
 
@@ -80,7 +80,7 @@ Do not silently close #10 or assume the discrepancy is harmless. Review the Issu
 
 **Repository:** [IntiVentory-Web](https://github.com/BoyidapuMaheshBabu/IntiVentory-Web)
 
-The Web application is built with React 19, TypeScript, Vite 6, CSS, and the Supabase JavaScript client. The selected backend platform is Supabase, which uses PostgreSQL.
+The Web application is built with React 19, TypeScript, Vite 6, CSS, and the Supabase JavaScript client. The selected backend platform is Supabase, which uses PostgreSQL. Product requirements and user workflows are defined in [docs/product/PRD.md](PRD.md).
 
 ### Implemented Web foundation
 
@@ -92,9 +92,12 @@ The Web application is built with React 19, TypeScript, Vite 6, CSS, and the Sup
 - A version-controlled initial Supabase migration for public.profiles, with user-scoped Row Level Security policies and a new-user profile trigger.
 - Supabase CLI local project configuration and migration structure.
 
-### Web capabilities not yet implemented
+### Web product requirements and implementation boundary
 
-- Household and member data model, membership roles, and shared access rules.
+The Web-specific product requirements are now recorded in the [authoritative Web PRD](PRD.md). Its account model is one email-authenticated account owning one personal inventory; separate accounts have separate inventories. It excludes household membership, invitations, roles, shared inventory, and multiple inventories per account.
+
+The following Web capabilities are not yet implemented:
+
 - Inventory catalogue and inventory CRUD.
 - Stock movement ledger and Add/Use workflows.
 - Expense records and spending insights.
@@ -121,9 +124,7 @@ These are questions to research, not decisions already made:
 
 - What should the long-term relationship between the offline Android app and online Web app be?
 - Should accounts and data ever be shared across platforms? If yes, what is the migration and conflict-resolution approach for existing local Android data?
-- What is the household ownership and membership model (single owner, invited members, shared login, or another model)?
-- What permissions should household members have?
-- What is the correct data model for households, products, stock movements, and purchase records in the Web backend?
+- What is the correct data model for one user-owned inventory, products, purchases, and consumption records in the Web backend?
 - Which stock and spending invariants must be enforced atomically in PostgreSQL?
 - What backup, export, recovery, and account-deletion behavior should exist on Web?
 - Which Android follow-up Issues are correctness fixes versus optional enhancements, and what should be prioritized next?
@@ -150,7 +151,8 @@ Recommended use:
 |---|---|
 | Product overview for visitors | Each repository's README |
 | Cross-platform product baseline | This document, with a link from Product HQ |
-| Web-specific product constraints | [PRODUCT.md](../../PRODUCT.md) |
+| Web product requirements and accepted behavior | [PRD.md](PRD.md) |
+| Concise design-tool context and brand/platform constraints | [PRODUCT.md](../../PRODUCT.md) |
 | Android requirements and accepted behavior | Android [PRD](https://github.com/BoyidapuMaheshBabu/IntiVentory-Android/blob/main/docs/PRD.md) |
 | Android delivery status and phase history | Android [ROADMAP](https://github.com/BoyidapuMaheshBabu/IntiVentory-Android/blob/main/docs/ROADMAP.md) and [PROGRESS](https://github.com/BoyidapuMaheshBabu/IntiVentory-Android/blob/main/docs/PROGRESS.md) |
 | Technical implementation details | The relevant repository's docs directory |
@@ -162,7 +164,7 @@ Recommended use:
 
 Update this document when:
 - A meaningful capability is completed or removed.
-- A platform architecture or product constraint is accepted or changed.
+- A platform architecture or product constraint is accepted or changed. Keep Web requirements synchronized with [PRD.md](PRD.md).
 - A cross-platform integration decision is made.
 - An important issue or milestone changes the understanding of the product.
 
