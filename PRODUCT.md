@@ -31,7 +31,7 @@ IntiVentory Web is a separate online-first application from the native IntiVento
 ## Product Capabilities and Constraints
 
 - The Web MVP defines four categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
-- Low-stock thresholds are set by the user per product, using that product's measurement dimension; no universal or household-size-derived threshold is applied.
+- Low-stock thresholds are set by the user per product, using that product's measurement dimension; no universal or household-size-derived threshold is applied. Use a text input with the product's supported measurement unit (Mass: g/kg; Liquid: ml/L; Count: whole-number Units).
 - These four categories are fixed for V1; users cannot create, rename, or delete categories.
 - The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
 - Product names must be unique within the same category of a personal inventory; duplicate names in different categories are not prohibited by this category-scoped rule.
