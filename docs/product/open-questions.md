@@ -111,6 +111,8 @@ These decisions are recorded in the Web PRD and must not be reopened as unanswer
 - There is no separate Product Type field.
 - V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific labels such as bottles, bars, or packets.
 - Each product has a combined current-stock balance; each Add/Purchase and Consume operation remains a distinct activity record.
+- Each Add/Purchase operation increases the existing available-stock balance; it never replaces prior stock (for example, 2 kg + 1 kg = 3 kg).
+- A Consume request greater than the available stock is rejected, an insufficient-stock alert is shown, and the stock remains unchanged.
 - Product details show Purchase/Add and Consume records together in chronological order. Compact activity filters were only an example, not an approved UI requirement.
 - Spending totals include Purchase/Add amounts only; Consume does not add spending.
 - New Purchase/Add and Consume records default to today. Users may select today or the previous six calendar dates; future dates are rejected.
