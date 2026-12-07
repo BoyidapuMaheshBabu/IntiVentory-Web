@@ -140,8 +140,14 @@ Low-stock thresholds are configurable by the user **per product**.
 - Different households and usage patterns vary, so the application must not infer a threshold from household size or apply an automatic universal value.
 - The threshold must use the same measurement dimension as its product: Mass, Liquid, or Count. It must not mix incompatible dimensions.
 - The user must be able to set and change the threshold for an individual product.
+- Provide a text input for the user to enter the minimum stock quantity. This is the confirmed input approach; any particular screen layout or styling shown in a visual proposal is not thereby approved.
+- The threshold input must use the measurement dimension and supported units of the product:
+  - **Mass:** g or kg.
+  - **Liquid:** ml or L.
+  - **Count:** generic Units, using whole-number quantities only.
+- Do not show or accept an incompatible measurement unit for the selected product. The user-entered threshold represents a quantity of that product, not a separate free-form measurement type.
 
-The exact warning presentation, default enabled/disabled state, and threshold-boundary behavior remain UI/technical details for design review; do not silently turn the proposed screen into an approved final layout.
+The exact warning presentation, default enabled/disabled state, threshold-boundary behavior, and final screen layout remain for design review. The previously shared SVG was a proposal only and is not an approved UI design.
 
 ### 6.2 Product archive, restore, and permanent deletion
 
