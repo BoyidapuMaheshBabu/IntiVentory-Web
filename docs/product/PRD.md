@@ -67,7 +67,7 @@ IntiVentory Android and IntiVentory Web are separate application implementations
 
 ## 4. Product categories
 
-The Web MVP uses four product categories:
+The Web V1 uses exactly four predefined product categories. They are fixed for V1: users cannot create new categories, rename the predefined categories, or delete them:
 
 | # | Category | Purpose |
 |---|---|---|
@@ -82,7 +82,7 @@ The first three categories are already part of the Android product. The Web MVP 
 
 The product owner mentioned personal items and personal Wi-Fi as examples while explaining the flexibility they want. The category decision alone does not define how a recurring service or an expense with no stock quantity should be recorded; that behaviour remains open (see Section 12).
 
-The current definition names these four categories. Custom category creation, renaming, or deletion has not been decided.
+**Confirmed V1 boundary:** Category customization is not supported. Keep these four categories fixed; do not add category create, rename, or delete workflows in V1.
 
 ## 5. Product creation
 
