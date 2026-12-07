@@ -8,29 +8,24 @@
 
 ## A. Product decisions awaiting owner input
 
-### 1. Category customization
-The Web MVP currently defines four categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Should these remain fixed in V1, or may users create, rename, or delete categories?
-
-**Status:** Open.
-
-### 2. Low-stock behaviour
+### 1. Low-stock behaviour
 How should low stock be defined for each product? Should the user set a threshold per product, or should V1 use another rule? Mass, Liquid, and Units may need different threshold handling.
 
 **Status:** Open. Do not assume one universal threshold.
 
-### 3. Service-only entries in Others
+### 2. Service-only entries in Others
 How should an entry such as personal Wi-Fi be handled when it has a recurring cost but no physical quantity or stock?
 
 Should this remain outside the V1 inventory workflow, or does V1 need a specific way to record it?
 
 **Status:** Open. The Others category is a catch-all category; it does not by itself define service-expense behaviour.
 
-### 4. Product-details interaction on Web
+### 3. Product-details interaction on Web
 Android opens product details/history through a long-press. Which Web interaction should open the product details view on desktop and touch devices (for example, selecting the product row/card)?
 
 **Status:** Open design decision. The Web interaction must be discoverable and accessible; Android's long-press does not have to be copied.
 
-### 5. Web spending dashboard scope
+### 4. Web spending dashboard scope
 The confirmed baseline is current-calendar-month purchase spending through the current date. Which additional Web dashboard elements, charts, breakdowns, or date-range controls—if any—belong in V1?
 
 **Status:** Open. The existing Android spending-insights behaviour is a reference, not automatic approval for every Web dashboard element.
@@ -39,57 +34,57 @@ The confirmed baseline is current-calendar-month purchase spending through the c
 
 These are behaviours found in the Android PRD that have not yet been explicitly confirmed for the Web PRD. They are listed so V1 does not accidentally diverge from Android without an owner decision.
 
-### 6. Starter product catalogue
+### 5. Starter product catalogue
 Android seeds a starter set of products in its three categories when the local database is first created. Should Web V1 seed an equivalent starter catalogue, or should users begin with empty categories and add products themselves?
 
 **Status:** Open parity decision.
 
-### 7. Product-name validation
+### 6. Product-name validation
 Android limits product names to 40 characters. Should Web V1 keep the same maximum length and whitespace validation?
 
 **Status:** Open parity decision.
 
-### 8. Measurement-dimension lock after transactions
+### 7. Measurement-dimension lock after transactions
 Android allows the measurement dimension to be changed while a product has no transaction history, then locks that dimension permanently once any transaction has been recorded. Should Web V1 preserve this safeguard?
 
 **Status:** Open parity decision. This is separate from editing transaction records.
 
 ## C. Technical questions to settle during design
 
-### 9. Transaction-date timezone
+### 8. Transaction-date timezone
 The confirmed V1 rule allows today and the previous six calendar dates, with no future dates. Which timezone defines "today" and the seven-calendar-date window? The same boundary must be used by frontend and backend.
 
 **Status:** Open technical decision. Do not assume the browser timezone without agreeing on the rule.
 
-### 10. Transaction timestamps
+### 9. Transaction timestamps
 The transaction date is user-selectable within the approved window. How should the transaction time and immutable creation timestamp be captured, stored, and displayed? Keep the transaction's historical date distinct from its original creation time.
 
 **Status:** Open technical design.
 
-### 11. Quantity precision and base-unit representation
+### 10. Quantity precision and base-unit representation
 The confirmed measurement dimensions are Mass (g/kg), Liquid (ml/L), and generic Units (whole-number counts). The Android implementation stores Mass in integer grams, Liquid in integer millilitres, and Units as integer counts; kg/L inputs allow up to three decimal places.
 
 Should Web use the same precision and base-unit approach? What display and rounding rules should apply?
 
 **Status:** Open technical design. The three measurement dimensions and available entry units are already confirmed; do not expand the unit catalogue without approval.
 
-### 12. Currency precision and storage
+### 11. Currency precision and storage
 Android stores INR amounts to two decimal places (paise). Should Web preserve the same currency precision and calculation approach? The display and rounding rules must avoid floating-point errors.
 
 **Status:** Open technical design.
 
-### 13. Concurrent stock operations
+### 12. Concurrent stock operations
 How should the backend handle simultaneous Add/Consume/edit operations against the same product so stock cannot become negative and no purchase or consumption is lost?
 
 **Status:** Technical architecture decision. Atomic backend validation is required; the exact database strategy is not yet designed.
 
-### 14. Loading, empty, and error states
+### 13. Loading, empty, and error states
 What should users see when a category has no products, a product has no activity, data is loading, or a request fails? What recovery or retry actions should be available?
 
 **Status:** Open UX and implementation detail.
 
 
-### 15. Product-name comparison and archived names
+### 14. Product-name comparison and archived names
 The product owner confirmed that product names must be unique within the same category. During detailed technical design, define how names are compared (including case and whitespace normalization) and whether an archived product continues to reserve its name in that category.
 
 **Status:** Technical detail to settle before implementation. Do not silently choose the comparison or archived-name behavior.
@@ -100,6 +95,7 @@ These decisions are recorded in the Web PRD and must not be reopened as unanswer
 
 - One email-authenticated account owns one independent personal inventory.
 - Web categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Others is a flexible catch-all, not a business mode.
+- The four Web V1 categories are fixed: users cannot create, rename, or delete categories.
 - There is no separate Product Type field.
 - V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific labels such as bottles, bars, or packets.
 - Product names must be unique within the same category of a user's personal inventory; the rule is category-scoped rather than global across categories. Name-comparison normalization and archived-name reservation remain technical details to settle.
