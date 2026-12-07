@@ -132,7 +132,18 @@ A product represents one inventory item. Repeated purchases of the same product 
 
 The current stock is the combined result of stock additions and consumption records. The exact database representation and calculation strategy are technical design decisions, but the displayed balance must remain consistent with the recorded operations.
 
-### 6.1 Product archive, restore, and permanent deletion
+### 6.1 User-defined low-stock threshold
+
+Low-stock thresholds are configurable by the user **per product**.
+
+- The user chooses the minimum quantity they want to maintain for each product; do not impose one fixed threshold across all products or users.
+- Different households and usage patterns vary, so the application must not infer a threshold from household size or apply an automatic universal value.
+- The threshold must use the same measurement dimension as its product: Mass, Liquid, or Count. It must not mix incompatible dimensions.
+- The user must be able to set and change the threshold for an individual product.
+
+The exact warning presentation, default enabled/disabled state, and threshold-boundary behavior remain UI/technical details for design review; do not silently turn the proposed screen into an approved final layout.
+
+### 6.2 Product archive, restore, and permanent deletion
 
 The Web V1 product lifecycle must protect products that already have transaction history.
 
