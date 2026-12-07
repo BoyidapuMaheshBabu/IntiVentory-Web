@@ -32,6 +32,7 @@ IntiVentory Web is a separate online-first application from the native IntiVento
 
 - The Web MVP defines four categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
 - The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
+- Product names must be unique within the same category of a personal inventory; duplicate names in different categories are not prohibited by this category-scoped rule.
 - Add records require quantity and amount; ₹0 is valid for free items; missing required values and negative quantity/amount must be rejected.
 - Consume must reject a quantity greater than available stock and show an insufficient-stock alert.
 - New Purchase/Add and Consume records default to today; only today or the previous six calendar dates may be selected. Future dates are rejected.
