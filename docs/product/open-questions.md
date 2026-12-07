@@ -91,7 +91,7 @@ These decisions are recorded in the Web PRD and must not be reopened as unanswer
 - One email-authenticated account owns one independent personal inventory.
 - Web categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Others is a flexible catch-all, not a business mode.
 - The four Web V1 categories are fixed: users cannot create, rename, or delete categories.
-- Low-stock thresholds are user-defined separately for each product. Do not apply one fixed threshold across products/users or infer it from household size; use the product's own measurement dimension.
+- Low-stock thresholds are user-defined separately for each product. Do not apply one fixed threshold across products/users or infer it from household size; use the product's own measurement dimension. Provide a text input, and restrict its measurement to the product's supported units: g/kg for Mass, ml/L for Liquid, or whole-number Units for Count. No particular proposed screen layout is approved by this decision.
 - There is no separate Product Type field.
 - V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific labels such as bottles, bars, or packets.
 - Product names must be unique within the same category of a user's personal inventory; the rule is category-scoped rather than global across categories. Name-comparison normalization and archived-name reservation remain technical details to settle.
