@@ -106,6 +106,8 @@ The product is created separately from a stock purchase. Creating a product esta
 
 **Clarification:** There is no separate Product Type field. The owner's earlier use of “product type” referred to the product's measurement unit. Category and measurement unit are distinct concepts.
 
+**Product-name uniqueness (confirmed 2026-12-07):** Product names must be unique within the same category of a user's personal inventory. Reject creation of a second product with a name that already exists in that category. The uniqueness rule is category-scoped, not global across all four categories. Enforce it at the backend/data boundary as well as in the user interface. The exact name-comparison normalization (for example, letter case and surrounding whitespace) and whether an archived product reserves its name must be settled in detailed technical design; do not silently assume either behavior.
+
 **Confirmed measurement scope for the initial version:**
 
 - Every product is measured using one of three dimensions: **Mass**, **Liquid**, or **Count**.
@@ -302,7 +304,7 @@ This is the existing Android behaviour and the current product reference for Web
 | User action | Required product result |
 |---|---|
 | Open a category | Show products belonging to that category |
-| Add Product | Create a product with a name and one of the three measurement dimensions (Mass, Liquid, or Count) in its selected category |
+| Add Product | Create a product with a name that is unique within its selected category and one of the three measurement dimensions (Mass, Liquid, or Count) |
 | Add stock | Increase the existing available stock by the entered quantity and record a distinct purchase/addition |
 | Add a free item | Accept the purchase with amount ₹0 |
 | Add invalid values | Reject missing required values and negative quantity/amount |
