@@ -154,6 +154,8 @@ Validation requirements confirmed by the product owner:
 
 Each Add operation is a separate purchase/addition record. Repeated purchases must remain individually traceable rather than being overwritten or collapsed into one purchase.
 
+**Combined stock behaviour (confirmed 2026-12-07):** Every Add operation increases the product's existing available stock by the entered quantity. It never replaces the existing balance. For example, if 2 kg is currently available and the user adds 1 kg, the new available stock is 3 kg. The new Add remains a separate purchase/addition record with its own quantity, amount, date, and time.
+
 Each purchase record must retain its own:
 - Associated product.
 - Date and time.
@@ -289,7 +291,7 @@ This is the existing Android behaviour and the current product reference for Web
 |---|---|
 | Open a category | Show products belonging to that category |
 | Add Product | Create a product with a name and one of the three measurement dimensions (Mass, Liquid, or Count) in its selected category |
-| Add stock | Record quantity and amount as a distinct purchase/addition |
+| Add stock | Increase the existing available stock by the entered quantity and record a distinct purchase/addition |
 | Add a free item | Accept the purchase with amount ₹0 |
 | Add invalid values | Reject missing required values and negative quantity/amount |
 | View a product card | Show the product's current available stock |
