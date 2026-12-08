@@ -67,7 +67,7 @@ IntiVentory Android and IntiVentory Web are separate application implementations
 
 ## 4. Product categories
 
-The Web MVP uses four product categories:
+The Web V1 uses exactly four predefined product categories. They are fixed for V1: users cannot create new categories, rename the predefined categories, or delete them:
 
 | # | Category | Purpose |
 |---|---|---|
@@ -82,7 +82,7 @@ The first three categories are already part of the Android product. The Web MVP 
 
 The product owner mentioned personal items and personal Wi-Fi as examples while explaining the flexibility they want. The category decision alone does not define how a recurring service or an expense with no stock quantity should be recorded; that behaviour remains open (see Section 12).
 
-The current definition names these four categories. Custom category creation, renaming, or deletion has not been decided.
+**Confirmed V1 boundary:** Category customization is not supported. Keep these four categories fixed; do not add category create, rename, or delete workflows in V1.
 
 ## 5. Product creation
 
@@ -105,6 +105,8 @@ The user creates a product by entering:
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
 **Clarification:** There is no separate Product Type field. The owner's earlier use of “product type” referred to the product's measurement unit. Category and measurement unit are distinct concepts.
+
+**Product-name uniqueness (confirmed 2026-12-07):** Product names must be unique within the same category of a user's personal inventory. Reject creation of a second product with a name that already exists in that category. The uniqueness rule is category-scoped, not global across all four categories. Enforce it at the backend/data boundary as well as in the user interface. The exact name-comparison normalization (for example, letter case and surrounding whitespace) and whether an archived product reserves its name must be settled in detailed technical design; do not silently assume either behavior.
 
 **Confirmed measurement scope for the initial version:**
 
@@ -130,6 +132,34 @@ A product represents one inventory item. Repeated purchases of the same product 
 
 The current stock is the combined result of stock additions and consumption records. The exact database representation and calculation strategy are technical design decisions, but the displayed balance must remain consistent with the recorded operations.
 
+### 6.1 User-defined low-stock threshold
+
+Low-stock thresholds are configurable by the user **per product**.
+
+- The user chooses the minimum quantity they want to maintain for each product; do not impose one fixed threshold across all products or users.
+- Different households and usage patterns vary, so the application must not infer a threshold from household size or apply an automatic universal value.
+- The threshold must use the same measurement dimension as its product: Mass, Liquid, or Count. It must not mix incompatible dimensions.
+- The user must be able to set and change the threshold for an individual product.
+- Provide a text input for the user to enter the minimum stock quantity. This is the confirmed input approach; any particular screen layout or styling shown in a visual proposal is not thereby approved.
+- The threshold input must use the measurement dimension and supported units of the product:
+  - **Mass:** g or kg.
+  - **Liquid:** ml or L.
+  - **Count:** generic Units, using whole-number quantities only.
+- Do not show or accept an incompatible measurement unit for the selected product. The user-entered threshold represents a quantity of that product, not a separate free-form measurement type.
+
+The exact warning presentation, default enabled/disabled state, threshold-boundary behavior, and final screen layout remain for design review. The previously shared SVG was a proposal only and is not an approved UI design.
+
+### 6.2 Product archive, restore, and permanent deletion
+
+The Web V1 product lifecycle must protect products that already have transaction history.
+
+- **Archive / Hide:** Provide an option to remove a product from its active category list without deleting it. Archiving preserves the product, its current stock, all Purchase/Add and Consume history, and the spending derived from those purchase records.
+- **Restore:** Provide a way to restore an archived product to the active inventory. Its previously recorded stock and history must remain intact.
+- **Permanent deletion eligibility:** A product may be permanently deleted only when it has **no transaction history**—zero Purchase/Add records and zero Consume records. Show the permanent-delete option only for a product whose transaction history is empty.
+- **Products with history:** If a product has even one Purchase/Add or Consume record, do not offer permanent deletion. The product may be archived/hidden and later restored, but its transaction history must not be destroyed through product deletion.
+
+The permanent-delete eligibility check must be enforced by the backend as well as reflected by the UI. A hidden or unavailable UI control alone is not sufficient protection.
+
 ## 7. Stock operations
 
 The Android reference uses two product operations: **Add** and **Consume**.
@@ -153,6 +183,8 @@ Validation requirements confirmed by the product owner:
 - A zero amount must be accepted for a free item.
 
 Each Add operation is a separate purchase/addition record. Repeated purchases must remain individually traceable rather than being overwritten or collapsed into one purchase.
+
+**Combined stock behaviour (confirmed 2026-12-07):** Every Add operation increases the product's existing available stock by the entered quantity. It never replaces the existing balance. For example, if 2 kg is currently available and the user adds 1 kg, the new available stock is 3 kg. The new Add remains a separate purchase/addition record with its own quantity, amount, date, and time.
 
 Each purchase record must retain its own:
 - Associated product.
@@ -213,14 +245,15 @@ Version 1 follows the Android core transaction behaviour while applying a Web-sp
 
 **Deletion**
 - A transaction can be deleted only during the first **30 minutes after its original creation**.
-- At or after 30 minutes, deletion must be rejected.
+- Show the transaction's Delete option only during that 30-minute window. Once the window expires, hide the Delete option from the UI.
+- At or after 30 minutes, deletion must be rejected even if a stale screen or direct request still attempts it.
 - The 30-minute limit is measured from the immutable original creation timestamp, not from the purchase/usage date or the last edit.
 - Editing a transaction never resets the deletion window.
 - The 30-minute deletion rule remains separate from the seven-day transaction-date/editing window.
 - A successful deletion removes the transaction and recalculates affected stock and spending totals.
 
 **Backend enforcement**
-- The backend must enforce the date-entry window, editing eligibility, and deletion rules. Frontend controls may communicate whether an action is available, but hiding or disabling a control is not the enforcement or integrity boundary.
+- The backend must enforce the date-entry window, editing eligibility, and deletion rules, plus the product permanent-deletion eligibility rule in Section 6.1. Frontend controls may communicate whether an action is available, but hiding or disabling a control is not the enforcement or integrity boundary.
 - The backend must reject out-of-window dates, edits to out-of-window records, future-dated records, and expired deletion requests even if a client bypasses the UI or sends a direct request.
 - Updates and deletions that affect stock or spending must execute atomically so validation failures cannot leave partially updated records or derived totals.
 
@@ -288,15 +321,19 @@ This is the existing Android behaviour and the current product reference for Web
 | User action | Required product result |
 |---|---|
 | Open a category | Show products belonging to that category |
-| Add Product | Create a product with a name and one of the three measurement dimensions (Mass, Liquid, or Count) in its selected category |
-| Add stock | Record quantity and amount as a distinct purchase/addition |
+| Add Product | Create a product with a name that is unique within its selected category and one of the three measurement dimensions (Mass, Liquid, or Count) |
+| Add stock | Increase the existing available stock by the entered quantity and record a distinct purchase/addition |
 | Add a free item | Accept the purchase with amount ₹0 |
 | Add invalid values | Reject missing required values and negative quantity/amount |
 | View a product card | Show the product's current available stock |
+| Archive / Hide a product | Remove it from the active category list while preserving stock and all transaction history |
+| Restore a product | Return an archived product to the active inventory with its stock and history intact |
+| Permanently delete a product | Offer permanent deletion only when the product has zero Purchase/Add and zero Consume records; otherwise keep Archive / Hide available |
+
 | Consume stock | Decrease the available stock by the consumed quantity |
 | Enter a transaction date | Default to today; allow today or the previous six calendar dates; reject future dates |
 | Edit a transaction | Allow editing only while the existing transaction date is within the seven-calendar-date window; preserve the original creation timestamp |
-| Delete a transaction | Allow deletion only within 30 minutes of original creation; enforce the limit on the backend |
+| Delete a transaction | Show the Delete option only during the first 30 minutes after original creation; hide it after expiry and enforce the limit on the backend |
 | Consume more than available | Reject the operation and show a red insufficient-stock alert |
 | Open product details | Show product identity, category/type, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
 | Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
@@ -327,7 +364,6 @@ These questions remain open. Kilo Code and other contributors must not invent an
 | Product identity | Can a user create two products with the same name in one category? |
 | Transaction date/timezone | Which timezone determines the seven-calendar-date window and transaction date boundaries? How is transaction time captured and displayed? |
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
-| Product removal | How are products with existing history archived or deleted? |
 | Low stock | What defines low stock for Mass, Liquid, and Count products? Do not assume one universal numeric threshold. |
 | Others and services | How should a service-like entry such as Wi-Fi be recorded if it has no stock quantity? |
 | Spending summary | Confirm the Web display, currency formatting, precision, and rounding rules. |
