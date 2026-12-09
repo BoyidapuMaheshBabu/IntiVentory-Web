@@ -36,7 +36,7 @@ The Web MVP should enable a user to:
 - Record each stock purchase separately, including its quantity, amount paid, and date/time.
 - Record consumption of an existing product.
 - See the combined current stock for each product.
-- Use a Stock alert control that is ON by default for new products; configure a user-defined threshold during creation and edit it later. The control is available in both product creation and edit forms.
+- Use a Stock alert control that is ON by default for new products; configure a user-defined threshold during creation. The threshold can be edited later only while the product has no remaining transaction history; product details lock once transaction history exists. The control is available in product creation and, when eligible, the product-edit form.
 - See an individual product's total purchase spending and a combined chronological activity history containing both purchases/additions and consumption.
 - See the current month's purchase spending from the first day of the month through the current date.
 
@@ -121,7 +121,7 @@ The user creates a product by entering:
   - **Mass:** grams (g) or kilograms (kg).
   - **Liquid:** millilitres (ml) or litres (L).
   - **Count / Units:** a whole-number count of individual items. All countable products use the same generic **Units** measurement, regardless of what the item is (for example, 2 shampoo bottles, 3 soap bars, or 1 packet are recorded as 2, 3, or 1 Units). Do not introduce separate measurement labels such as bottles, bars, or packets in Version 1.
-- A **Stock alert** control, ON by default for a newly created product. When enabled, the form presents a user-defined low-stock threshold control for that product, using its same measurement dimension and supported unit. The user can switch the alert OFF. The threshold can be changed later in the product-edit form. The application does not assign a universal numeric threshold value (see Section 6.1).
+- A **Stock alert** control, ON by default for a newly created product. When enabled, the form presents a user-defined low-stock threshold control for that product, using its same measurement dimension and supported unit. The user can switch the alert OFF. The threshold can be changed later only while the product has no remaining transaction history and is therefore eligible for product editing; once transaction history exists, product details (including stock-alert settings) are locked. The application does not assign a universal numeric threshold value (see Section 6.1).
 
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
@@ -140,6 +140,16 @@ The product is created separately from a stock purchase. Creating a product esta
 - The application must keep quantities within the correct dimension and calculate combined stock consistently when supported units are mixed (for example, grams with kilograms, or millilitres with litres).
 
 The user wants this focused three-dimension scope for the initial version; do not expand it into a larger measurement catalogue without approval.
+
+**Product editing and measurement-dimension eligibility (owner-confirmed 2026-12-09):**
+
+- A product may be edited only when it has **no remaining transaction history**: zero Purchase/Add records and zero Consume records.
+- While the product has no remaining transaction history, the user may edit its product details, including its measurement dimension/unit (for example, change generic Units to Mass/kg), and may permanently delete the product.
+- Once at least one transaction record exists, lock product details against editing, including the product name and measurement dimension/unit. Transaction records remain subject to their own edit/delete windows; this does not disable permitted transaction corrections.
+- A transaction may be deleted only within 30 minutes of its immutable original creation timestamp, as defined in Section 7. If all transaction records are legitimately deleted, the product returns to the no-history state and becomes editable and eligible for permanent deletion again.
+- If any transaction history remains, the product cannot be edited or permanently deleted. It may be archived and restored under Section 6.2, preserving its stock and history.
+- Product-edit eligibility, permanent-delete eligibility, and measurement-dimension changes must be enforced by the backend, not only by UI visibility. Operations that create/delete transactions or edit/delete products must be protected against concurrent changes so the history check and resulting operation are atomic.
+- The rule is based on **remaining transaction history**, not on whether a transaction has ever existed. Do not add a permanent “ever had a transaction” lock for this behavior.
 
 **Version 1 count boundary:** Use the generic label **Units** for every countable product. Users enter whole-number quantities; do not provide item-specific count labels (such as bottles, bars, or packets). Descriptive count labels are deferred as a possible later-version enhancement and are not part of Version 1.
 
