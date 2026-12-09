@@ -1,164 +1,122 @@
-# Money Management — Product Knowledge
+# Purchase Spending Insights — Supporting Notes
 
 **Application:** IntiVentory Web  
-**Area:** Money Management  
-**Status:** Supporting feature notes; detailed Web behavior and data rules remain under review.  
-**Last updated:** 2026-12-06
+**Area:** Spending derived from inventory purchases  
+**Status:** Supporting notes; the [Web PRD](PRD.md) remains authoritative.  
+**Last updated:** 2026-12-09
 
-> The [Web PRD](PRD.md) is the single authoritative source for product requirements. This file preserves more detailed Money Management dashboard notes and earlier proposals; it does not override the PRD or establish that the feature is implemented. Where the documents differ, follow the PRD and ask the product owner about any unclear requirement.
+> This document describes the purchase-spending view inside an inventory application. It does not define a general money-management product and must not introduce separate bill, utility, recharge, rent, subscription, income, budget, or service-only expense workflows.
 
----
+## 1. Purpose
 
-## 1. Product purpose
+The spending view answers:
 
-Money Management should help the user answer one central question:
+**“How much have I spent purchasing the products in my personal inventory, and how is that spending changing?”**
 
-**“How am I spending my money?”**
+All spending shown here must come from the application's inventory Purchase/Add records. A Consume operation changes stock but does not create spending. A free purchase recorded as ₹0 changes stock but contributes zero to the spending total.
 
-The experience is primarily about understanding the user's spending: how much was spent during a selected period, how spending changed over time, and how that spending is distributed.
+The spending view is secondary to the core inventory workflows. It helps the user understand purchase costs without changing IntiVentory into a general-purpose finance application.
 
-Do not expand this scope into income management, budgets, bill management, or other financial features unless those are explicitly decided later.
+## 2. Spending dashboard direction
 
-## 2. Money Management dashboard
-
-The dedicated Money Management page is intended to be a visual spending-analysis dashboard.
+The dedicated navigation label should be **Spending**, not a broad "Money Management" label.
 
 ### 2.1 Date-range control
 
-Place the date-range control at the top of the dashboard, before the spending overview.
-
-The user should be able to:
-- View activity for the last seven days.
+A proposed spending dashboard may let the user:
+- View the last seven days.
 - View one month of activity.
-- Edit the start and end dates to choose a custom range.
+- Choose a custom start and end date.
 
-The exact meaning of “one month” (calendar month or rolling month) still needs to be confirmed. The December 1–31 example represents a calendar-month range.
+The exact meaning of “one month” (calendar month or rolling month) remains open. A date-range change must apply consistently to all metrics and charts on the page.
 
-### 2.2 Spending overview
+### 2.2 Purchase-spending overview
 
-At the top of the dashboard, show the **total amount spent during the currently selected date range**.
+Show the total amount spent on inventory purchases during the selected date range, with the period stated clearly.
 
-Example presentation:
-
-- **Total spent:** ₹12,450
+Illustrative presentation only:
+- **Purchase spending:** ₹12,450
 - **Selected period:** December 1–31
 
-The amount and displayed dates must correspond to the same selected range. The example values are illustrative only, not real application data.
+The amount and displayed dates must correspond to the same selected range.
 
-### 2.3 Spending activity graph
+### 2.3 Purchase-spending activity
 
-Show how spending changes over the selected period.
+A time-based graph may show how inventory purchase spending changes over the selected period, grouped by day or week. The graph style and weekly boundaries remain design details to decide.
 
-The graph should support useful time groupings such as:
-- Daily activity (for example, individual days in a seven-day view).
-- Weekly activity (for example, Week 1, Week 2, Week 3, and Week 4 in a month view).
+### 2.4 Purchase distribution
 
-The exact graph style and the boundaries used to define a week remain design/product details to decide. Changing the graph's time grouping must not silently change the dashboard's selected date range.
+A circular chart (for example, a pie or donut) may show how purchase spending is distributed across the four fixed inventory categories or across products. The grouping choice remains open; do not create new categories to support the chart.
 
-### 2.4 Circular spending graph
+### 2.5 Product purchase insights
 
-Include a round graph, such as a pie or donut chart, to make the distribution of spending easier to understand.
-
-The purpose is to show how spending is divided within the selected period. The grouping dimension is not finalized yet; possible dimensions include spending categories or purchased products. Do not assume a category model or create categories until that decision is made.
-
-### 2.5 High-spending / frequently purchased products
-
-The initial product discussion also called for surfacing products with significant purchases.
-
-The exact ranking measure still needs confirmation:
+A product insight section may surface products with significant purchase activity. The ranking metric remains open:
 - Highest total amount spent on a product.
 - Most frequent purchases of a product.
 - Highest quantity purchased.
 
-These are different measurements and should not be treated as interchangeable.
-
----
+These are different measurements and must not be treated as interchangeable.
 
 ## 3. Shared date-range behavior
 
-**One date range controls the entire Money Management dashboard.**
+If the dedicated Spending page uses a date-range filter, one selected range must control every metric and visualization on that page:
+1. Purchase-spending total.
+2. Time-based purchase-spending graph.
+3. Purchase-distribution chart.
+4. Product purchase insights.
 
-When the user changes the date range:
-1. The selected start and end dates become the active dashboard period.
-2. The spending total is recalculated for that period.
-3. The spending activity graph refreshes for the same period.
-4. The circular spending graph refreshes for the same period.
-5. Product rankings refresh for the same period.
-
-All sections must use the same selected period. A chart must not keep showing data from the previous period while another section shows the newly selected period.
-
-Daily/weekly grouping changes only how the activity graph presents the selected period; it does not replace or modify the shared date filter.
-
-The expected experience is an update of the dashboard data, not a requirement for the user to navigate to separate reports and change each filter independently.
-
----
+Changing a graph grouping from daily to weekly changes only the graph presentation; it must not change the selected date range.
 
 ## 4. Home dashboard relationship
 
-The Home/Overview dashboard should provide a compact view of the **actual current calendar month's spending activity**.
+Home/Overview should show a compact summary of actual inventory purchase spending for the current calendar month to date.
 
-The dedicated Money Management page provides the detailed overview and analysis for the selected date range.
+The Home summary and dedicated Spending view must use the same purchase source: Purchase/Add records. They may present different levels of detail:
+- **Home:** a quick current-month purchase-spending summary.
+- **Spending:** detailed purchase-spending analysis for a selected period.
 
-Keep these purposes distinct:
-- **Home/Overview:** A quick view of the current month's purchase spending.
-- **Money Management:** Detailed spending analysis for the selected period.
+The final card layout and navigation treatment remain subject to design review.
 
-The exact number of cards, chart previews, and metrics on Home remain to be refined against the approved responsive dashboard references.
+## 5. Data and calculation expectations
 
----
-
-## 5. Data and consistency expectations
-
-These are product-level expectations for future implementation, not claims about the current codebase:
-
-- Display real records from the application's spending/purchase data; do not present illustrative values as real user data.
-- Calculate the total and every visualization from the same selected period.
-- Keep displayed date labels consistent with the records included in the calculation.
-- If no matching records exist, show a clear empty state instead of misleading zero-filled or fabricated activity.
-- Provide clear loading and error feedback when dashboard data is being refreshed or cannot be retrieved.
-
-For the Home current-month summary, the Android reference uses amounts entered through Add/purchase operations. The authoritative source for the dedicated Money Management dashboard, any service-only expenses, and the rules for corrections or deleted transactions still need to be defined.
-
----
+- Use actual Purchase/Add records associated with products in the authenticated user's personal inventory.
+- Do not include Consume records in spending totals.
+- Do not create a separate spend record for a bill, utility, recharge, rent, subscription, or service without a physical inventory product.
+- Recalculate affected spending after an eligible purchase edit or deletion, using the same source records as stock calculations.
+- Use the same selected date range for all metrics and visualizations.
+- Show a clear empty state when no purchases match the selected period.
+- Mark example values as illustrative; never present sample values as a real user's spending.
 
 ## 6. Decisions still open
 
-Do not silently decide these details during implementation:
-
 | Topic | What remains to be decided |
 |---|---|
-| Spending record source | Whether spending is derived directly from stock purchase/Add transactions, recorded separately, or supported through both paths |
-| Circular graph grouping | Categories, products, or another meaningful grouping |
+| One-month range | Calendar month or rolling month |
+| Weekly boundaries | Calendar weeks or consecutive seven-day groups |
+| Purchase-distribution grouping | Fixed categories or products |
 | Product ranking | Total amount spent, purchase frequency, quantity, or more than one ranking |
-| One-month range | Calendar month or rolling one-month period |
-| Weekly boundaries | Calendar weeks or consecutive seven-day groups within the selected range |
 | Additional filters | Whether category or product filters are needed |
-| Calculation rules | Handling of edited, deleted, refunded, or corrected purchase records |
-| Currency and precision | Display and rounding rules for displayed amounts |
+| Currency precision | Display and rounding rules for INR and paise |
+| Correction behavior | Exact treatment of eligible purchase edits and deletions in every visualization |
 
-Income tracking, budgeting, and broader personal-finance features are not part of the recorded scope at this stage.
+Income, budgets, bills, utilities, recharges, rent, subscriptions, and service-only expenses are outside this feature and must not be added to its open questions.
 
----
+## 7. Acceptance direction
 
-## 7. Initial acceptance direction
+A future implementation may be evaluated against these behaviors:
+- The Home view shows current-calendar-month spending from actual inventory Purchase/Add records.
+- The Spending page, if included in V1, identifies the selected reporting period and total inventory purchase spending.
+- Every visualization on the Spending page uses the same selected date range.
+- Charts and product insights use only the authenticated user's inventory purchase records.
+- Empty, loading, and error states are clear.
+- No service-only, bill, or general-finance transactions appear in this view.
 
-A future implementation can be evaluated against these agreed behaviors:
-
-- The Money Management page begins with a date-range control and a total-spending overview.
-- The overview clearly identifies the period used for the total.
-- The dashboard includes a time-based spending activity graph.
-- The dashboard includes a circular spending-distribution graph.
-- Product purchase/spending insights are considered, with the ranking metric decided before implementation.
-- Changing the shared date range refreshes every dashboard section using that same range.
-- The activity graph can present daily or weekly groupings without changing the active date range.
-- Home/Overview shows the current calendar month's actual spending activity in a compact form.
-
-These criteria describe the intended product experience. They do not indicate that the feature, database schema, calculations, or UI has been implemented or tested.
-
----
+These are product directions and acceptance criteria, not evidence that the Spending page, calculations, or UI have been implemented.
 
 ## 8. Related references
 
-- [Home inventory screen reference](../design/home-inventory-screen.svg) — an existing mobile-first visual reference; its current labels require review against the Web PRD before implementation.
-- [Cross-platform product baseline](product-baseline.md) — shared IntiVentory product context and the distinction between the Android and Web applications.
-- [Web product context](../../PRODUCT.md) — Web application purpose, platform direction, and constraints.
+- [Authoritative Web PRD](PRD.md)
+- [Open Product & Technical Questions](open-questions.md)
+- [Home inventory screen reference](../design/home-inventory-screen.svg)
+- [Cross-platform product baseline](product-baseline.md)
+- [Concise Web product context](../../PRODUCT.md)
