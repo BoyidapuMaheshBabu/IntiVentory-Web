@@ -127,9 +127,9 @@ The product is created separately from a stock purchase. Creating a product esta
 
 **Clarification:** There is no separate Product Type field. The owner's earlier use of “product type” referred to the product's measurement unit. Category and measurement unit are distinct concepts.
 
-**Product-name uniqueness (confirmed 2026-12-07):** Product names must be unique within the same category of a user's personal inventory. Reject creation of a second product with a name that already exists in that category. The uniqueness rule is category-scoped, not global across all four categories. Enforce it at the backend/data boundary as well as in the user interface. The exact name-comparison normalization (for example, letter case and surrounding whitespace) and whether an archived product reserves its name must be settled in detailed technical design; do not silently assume either behavior.
+**Product-name uniqueness and comparison (confirmed 2026-12-09):** Product names must be unique within the same category of a user's personal inventory; the rule is category-scoped, not global across all four categories. Comparison is Unicode-aware and case-insensitive, so names differing only by letter case (for example, `Dove`, `DOVE`, and `dove`) are duplicates. Before comparison, trim leading/trailing whitespace and collapse repeated whitespace. Apply equivalent comparison and validation in the frontend and enforce uniqueness at the backend/data boundary so concurrent requests cannot create duplicates. Archived products continue reserving their names; archiving does not release a name for reuse.
 
-**Product-name length and language support (confirmed 2026-12-09):** Product names support Unicode text from the first database version and are not restricted to the current app-interface language. The maximum product-name length is **40 user-perceived characters**, counted as Unicode grapheme clusters rather than UTF-16 code units or UTF-8 bytes. Trim leading and trailing whitespace and normalize repeated whitespace. Apply equivalent validation in the frontend and backend. Future app-interface translations (for example, Telugu or Hindi labels and messages) are separate from saved product names; changing the interface language must not automatically translate or rewrite user-entered product names. This decision does not settle case-insensitive uniqueness or archived-name reservation.
+**Product-name length and language support (confirmed 2026-12-09):** Product names support Unicode text from the first database version and are not restricted to the current app-interface language. The maximum product-name length is **40 user-perceived characters**, counted as Unicode grapheme clusters rather than UTF-16 code units or UTF-8 bytes. Trim leading and trailing whitespace and normalize repeated whitespace. Apply equivalent validation in the frontend and backend. Future app-interface translations (for example, Telugu or Hindi labels and messages) are separate from saved product names; changing the interface language must not automatically translate or rewrite user-entered product names.
 
 **Confirmed measurement scope for the initial version:**
 
@@ -179,8 +179,8 @@ The Stock alert control and its default state are decided: it is ON by default f
 
 The Web V1 product lifecycle must protect products that already have transaction history.
 
-- **Archive / Hide:** Provide an option to remove a product from its active category list without deleting it. Archiving preserves the product, its current stock, all Purchase/Add and Consume history, and the spending derived from those purchase records.
-- **Restore:** Provide a way to restore an archived product to the active inventory. Its previously recorded stock and history must remain intact.
+- **Archive / Hide:** Provide an option to remove a product from its active category list without deleting it. Archiving preserves the product, its current stock, all Purchase/Add and Consume history, and the spending derived from those purchase records. An archived product continues reserving its name within its category; another product cannot reuse that name while the original is archived.
+- **Restore:** Provide a way to restore an archived product to the active inventory, including after an extended period (for example, one month). Its original product identity, previously recorded stock, and complete Purchase/Add and Consume history must remain intact. Restoring reactivates the existing product; it does not create a new product or reset its history.
 - **Permanent deletion eligibility:** A product may be permanently deleted only when it has **no transaction history**—zero Purchase/Add records and zero Consume records. Show the permanent-delete option only for a product whose transaction history is empty.
 - **Products with history:** If a product has even one Purchase/Add or Consume record, do not offer permanent deletion. The product may be archived/hidden and later restored, but its transaction history must not be destroyed through product deletion.
 
@@ -387,7 +387,6 @@ These questions remain open. Kilo Code and other contributors must not invent an
 | Area | Decision still required |
 |---|---|
 | Measurement precision and display | What decimal precision, rounding, and quantity-formatting rules should be used? |
-| Product-name normalization | How should case, whitespace, and archived product names be handled when enforcing the confirmed category-scoped uniqueness rule? |
 | Transaction date/timezone | Which timezone determines the seven-calendar-date window and transaction date boundaries? How is transaction time captured and displayed? |
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
 | Low-stock alert UX | Must the threshold be entered or may it be skipped during product creation? How should low-stock state be shown or delivered, and how should a newly created zero-stock product be classified? |

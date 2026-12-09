@@ -133,10 +133,14 @@ What should users see when a category has no products, a product has no activity
 
 **Status:** Open UX and implementation detail. The Add product details path must remain available as a fallback.
 
-### 14. Product-name comparison and archived names
-The owner confirmed that product names must be unique within the same category. Define case/whitespace normalization and whether an archived product continues to reserve its name.
+### 14. Product-name comparison and archived names — resolved
+- Product-name uniqueness is category-scoped and Unicode-aware, with case-insensitive comparison. Names such as `Dove`, `DOVE`, and `dove` are duplicates within the same category.
+- Trim leading/trailing whitespace and collapse repeated whitespace before comparison.
+- Archived products continue reserving their names; a second product cannot reuse the name while the original is archived.
+- Archiving preserves the product identity, current stock, and complete Add/Purchase and Consume history. Restoring the product later (including after a month or longer) reactivates the same product and retains its existing history; it does not create a fresh record.
+- Enforce uniqueness at the backend/data boundary as well as in the UI.
 
-**Status:** Open technical/detail decision.
+**Status:** Owner-confirmed 2026-12-09. Recorded in the authoritative PRD.
 
 ## C. Confirmed product decisions — not open questions
 
@@ -151,14 +155,14 @@ The owner confirmed that product names must be unique within the same category. 
 - The barcode/API integration direction is accepted as a technical capability even when the free provider quota is limited. Do not promise comprehensive barcode coverage.
 - There is no separate Product Type field.
 - V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific count labels such as bottles, bars, or packets.
-- Product names must be unique within the same category of a user's personal inventory; name normalization and archived-name reservation remain to be settled.
+- Product names must be unique within the same category using Unicode-aware, case-insensitive comparison after trimming leading/trailing whitespace and collapsing repeated whitespace. Archived products continue reserving their names.
 - Product names support Unicode text from the first database version, independent of the current app-interface language. Maximum length is 40 user-perceived characters (Unicode grapheme clusters); trim leading/trailing whitespace and normalize repeated whitespace, with equivalent frontend/backend validation. Interface translations remain separate from saved product names.
 - Low-stock thresholds are user-defined separately for each product, configured during product creation, editable later, and measured in that product's supported dimension/unit. No universal numeric value is prefilled. Current stock at or below the threshold is the low-stock state; whether the field may be skipped and how alerts are delivered remain open.
 - Each product has one combined current-stock balance; each Add/Purchase and Consume operation remains a distinct activity record.
 - Every Add/Purchase increases existing stock and records quantity, amount, and date/time separately. An amount of ₹0 is valid for a free item.
 - Consume decreases stock and must be rejected when the requested quantity exceeds available stock.
 - Spending is derived only from inventory Purchase/Add amounts. Consume does not add spending. There is no separate expense-only record for bills or services.
-- Products can be archived and restored without losing stock or transaction history. Permanent product deletion is allowed only when no Purchase/Add or Consume transaction exists.
+- Products can be archived and restored without losing product identity, stock, or Add/Purchase and Consume history. Archived products reserve their names within their category. Permanent product deletion is allowed only when no Purchase/Add or Consume transaction exists.
 - Transaction date entry defaults to today and allows today or the previous six calendar dates; future dates are rejected.
 - Existing transactions are editable only while their current transaction date is in that seven-calendar-date window. Older transactions are read-only; changing an old record's date cannot make it editable again.
 - A transaction may be deleted only within 30 minutes of its immutable original creation time. This is independent of the seven-day date/editing window.
