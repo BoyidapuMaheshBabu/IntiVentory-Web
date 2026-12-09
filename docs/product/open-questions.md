@@ -70,7 +70,9 @@ The product decision is set: each of the four fixed categories has one applicati
 **Status:** Product behavior decided. Exact SVG artwork, visual weight, and placement remain for design review.
 
 ### 15. Low-stock alert setup and presentation
-The threshold is configured by the user during product creation, is specific to that product, uses the product's measurement dimension/unit, and can be changed later. A product is considered low-stock when current stock is less than or equal to the threshold. The application must not prefill a universal value or infer one from household size.
+The threshold is configured by the user per product, uses that product's measurement dimension/unit, and can be changed later. A product is low-stock when current stock is less than or equal to its configured threshold. No universal value is prefilled or inferred from household size.
+
+**Confirmed UI behavior:** The Stock alert control appears in both product creation and edit forms. It is ON by default for a newly created product. When ON, show a threshold quantity control below it with both a range/slider and direct numeric entry. Adapt the slider range to the product's unit and quantity scale rather than using one fixed range. The user can switch it OFF. On edit, show the saved enabled/disabled state and threshold.
 
 Still decide:
 - Must the user enter a threshold to save a product, or may the field be skipped?
@@ -78,7 +80,7 @@ Still decide:
 - How should a newly created product with zero stock be described: low stock, out of stock, or a separate initial state?
 - What visual treatment and recovery/action should accompany the alert?
 
-**Status:** Core threshold behavior is recorded in the PRD. The field's required/optional rule and alert UX remain open.
+**Status:** Default-ON behavior and the threshold-control interaction are owner-confirmed and recorded in the PRD. Threshold required/optional behavior, alert delivery, zero-stock classification, and final visual treatment remain open.
 
 ## B. Technical questions to settle during design
 
