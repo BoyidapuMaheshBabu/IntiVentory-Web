@@ -129,6 +129,8 @@ The product is created separately from a stock purchase. Creating a product esta
 
 **Product-name uniqueness (confirmed 2026-12-07):** Product names must be unique within the same category of a user's personal inventory. Reject creation of a second product with a name that already exists in that category. The uniqueness rule is category-scoped, not global across all four categories. Enforce it at the backend/data boundary as well as in the user interface. The exact name-comparison normalization (for example, letter case and surrounding whitespace) and whether an archived product reserves its name must be settled in detailed technical design; do not silently assume either behavior.
 
+**Product-name length and language support (confirmed 2026-12-09):** Product names support Unicode text from the first database version and are not restricted to the current app-interface language. The maximum product-name length is **40 user-perceived characters**, counted as Unicode grapheme clusters rather than UTF-16 code units or UTF-8 bytes. Trim leading and trailing whitespace and normalize repeated whitespace. Apply equivalent validation in the frontend and backend. Future app-interface translations (for example, Telugu or Hindi labels and messages) are separate from saved product names; changing the interface language must not automatically translate or rewrite user-entered product names. This decision does not settle case-insensitive uniqueness or archived-name reservation.
+
 **Confirmed measurement scope for the initial version:**
 
 - Every product is measured using one of three dimensions: **Mass**, **Liquid**, or **Count**.
