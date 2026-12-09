@@ -12,14 +12,14 @@
       3. Low-stock alert.
       4. Four touch-friendly quick actions.
       5. Recent inventory activity below the primary actions.
-    NAVIGATION: Fixed bottom navigation on mobile: Home, Inventory, Money, Activity.
+    NAVIGATION: Fixed bottom navigation on mobile: Home, Inventory, Spending, Activity.
     RESPONSIVE PRINCIPLE: Do not squeeze a desktop dashboard into mobile. Desktop may
     expand into columns/sidebar while preserving task priority and content order.
     INTERACTION PRINCIPLE: Inventory browsing, product creation, purchase recording and
     stock consumption must be designed for touch-first use.
     DATA NOTE: All quantities, dates and amounts shown are illustrative placeholders.
     BUSINESS RULES: This reference does not decide stock semantics, transaction
-    accounting, household membership or database schema.
+    accounting, personal inventory ownership rules or database schema.
     BRAND: Preserve the existing IntiVentory brand commitments in PRODUCT.md.
   -->
   <defs>
