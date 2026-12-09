@@ -1,120 +1,124 @@
 # IntiVentory Web — Open Product & Technical Questions
 
-**Created:** 2026-12-07  
-**Purpose:** A single working register of unresolved product decisions and technical questions for IntiVentory Web Version 1.  
-**Authority:** The [Web PRD](PRD.md) remains the authoritative record of approved product behaviour. This file tracks what still needs an answer; it does not approve new features or change the PRD by itself.
+**Updated:** 2026-12-09  
+**Purpose:** A working register of unresolved product details and technical questions for IntiVentory Web Version 1.  
+**Authority:** The [Web PRD](PRD.md) is the single source of truth for accepted product behavior. This register tracks unanswered details only.
 
-> Do not silently decide these items during implementation. Ask the product owner when a product decision is required. Technical implementation choices should be proposed with their trade-offs before they are locked in.
+> Decisions explicitly recorded in the PRD are not open questions. Do not reopen them or silently change them during implementation.
 
-## A. Product decisions awaiting owner input
+## A. Remaining product and design decisions
 
-### 1. Service-only entries in Others
-How should an entry such as personal Wi-Fi be handled when it has a recurring cost but no physical quantity or stock?
+### 1. Product-details interaction on Web
+Android opens product details/history through a long-press. Which discoverable, accessible Web interaction should open the product details view on desktop and touch devices?
 
-Should this remain outside the V1 inventory workflow, or does V1 need a specific way to record it?
+**Status:** Open design decision. A row/card selection is one possible approach, not an approved interaction.
 
-**Status:** Open. The Others category is a catch-all category; it does not by itself define service-expense behaviour.
+### 2. Purchase-spending dashboard scope
+The confirmed baseline is purchase spending from inventory Add/Purchase records. Which additional charts, breakdowns, date-range controls, or product-spending rankings belong in V1?
 
-### 2. Product-details interaction on Web
-Android opens product details/history through a long-press. Which Web interaction should open the product details view on desktop and touch devices (for example, selecting the product row/card)?
+**Status:** Open. Do not add income, bills, utilities, recharges, subscriptions, or service-only expense tracking.
 
-**Status:** Open design decision. The Web interaction must be discoverable and accessible; Android's long-press does not have to be copied.
+### 3. Curated product-suggestion list
+Which exact commonly used products and regionally appropriate product names should appear in the suggestion catalogue under each of the four fixed categories?
 
-### 3. Web spending dashboard scope
-The confirmed baseline is current-calendar-month purchase spending through the current date. Which additional Web dashboard elements, charts, breakdowns, or date-range controls—if any—belong in V1?
+**Status:** Content decision open. The catalogue approach itself is decided: suggestions are shown during product creation, the inventory starts empty, and only products explicitly selected by the user are created.
 
-**Status:** Open. The existing Android spending-insights behaviour is a reference, not automatic approval for every Web dashboard element.
-
-## B. Android-to-Web Version 1 parity checks
-
-These are behaviours found in the Android PRD that have not yet been explicitly confirmed for the Web PRD. They are listed so V1 does not accidentally diverge from Android without an owner decision.
-
-### 4. Starter product catalogue
-Android seeds a starter set of products in its three categories when the local database is first created. Should Web V1 seed an equivalent starter catalogue, or should users begin with empty categories and add products themselves?
+### 4. Product-name validation parity
+Android limits product names to 40 characters. Should Web V1 use the same maximum length and whitespace validation?
 
 **Status:** Open parity decision.
 
-### 5. Product-name validation
-Android limits product names to 40 characters. Should Web V1 keep the same maximum length and whitespace validation?
-
-**Status:** Open parity decision.
-
-### 6. Measurement-dimension lock after transactions
-Android allows the measurement dimension to be changed while a product has no transaction history, then locks that dimension permanently once any transaction has been recorded. Should Web V1 preserve this safeguard?
+### 5. Measurement-dimension lock after transactions
+Android allows the measurement dimension to be changed while a product has no transaction history, then locks that dimension once a transaction exists. Should Web V1 preserve this safeguard?
 
 **Status:** Open parity decision. This is separate from editing transaction records.
 
-## C. Technical questions to settle during design
+### 6. Category icon artwork
+The product decision is set: each of the four fixed categories has one application-provided SVG icon; users cannot customize them, and individual products have no icons or emojis.
+
+**Status:** Product behavior decided. Exact SVG artwork, visual weight, and placement remain for design review.
+
+## B. Technical questions to settle during design
 
 ### 7. Transaction-date timezone
-The confirmed V1 rule allows today and the previous six calendar dates, with no future dates. Which timezone defines "today" and the seven-calendar-date window? The same boundary must be used by frontend and backend.
+The confirmed date-entry rule allows today and the previous six calendar dates, with no future dates. Which timezone defines "today" and the seven-calendar-date window? The frontend and backend must use the same rule.
 
-**Status:** Open technical decision. Do not assume the browser timezone without agreeing on the rule.
+**Status:** Open technical decision.
 
 ### 8. Transaction timestamps
-The transaction date is user-selectable within the approved window. How should the transaction time and immutable creation timestamp be captured, stored, and displayed? Keep the transaction's historical date distinct from its original creation time.
+How should the selectable transaction date, time of activity, and immutable original creation timestamp be stored and displayed? Keep the transaction's historical date distinct from its original creation time.
 
 **Status:** Open technical design.
 
 ### 9. Quantity precision and base-unit representation
-The confirmed measurement dimensions are Mass (g/kg), Liquid (ml/L), and generic Units (whole-number counts). The Android implementation stores Mass in integer grams, Liquid in integer millilitres, and Units as integer counts; kg/L inputs allow up to three decimal places.
+The confirmed measurement dimensions are Mass (g/kg), Liquid (ml/L), and generic Units (whole-number counts). Android stores Mass in integer grams, Liquid in integer millilitres, and Units as integer counts; kg/L inputs allow up to three decimal places.
 
 Should Web use the same precision and base-unit approach? What display and rounding rules should apply?
 
-**Status:** Open technical design. The three measurement dimensions and available entry units are already confirmed; do not expand the unit catalogue without approval.
+**Status:** Open technical decision.
 
 ### 10. Currency precision and storage
 Android stores INR amounts to two decimal places (paise). Should Web preserve the same currency precision and calculation approach? The display and rounding rules must avoid floating-point errors.
 
-**Status:** Open technical design.
+**Status:** Open technical decision.
 
-### 11. Concurrent stock operations
+### 11. Barcode scanning and product lookup
+The integration direction is decided: use browser-based barcode decoding and integrate an external product-data API, even if the provider imposes a small free usage quota. The proposed implementation uses ZXing for browser scanning and the Open Food Facts product-data ecosystem's universal barcode lookup (product_type=all).
+
+Still verify:
+- Camera permission and browser/device compatibility.
+- Required barcode formats and real-world scan reliability.
+- Product-data coverage for Indian household products, especially cleaning and personal-care products.
+- Provider terms, identification requirements, rate limits, and free-tier conditions at implementation time.
+- Which returned fields are useful and safe to prefill.
+- Duplicate barcode/product handling and fallback behavior.
+
+**Status:** Integration intent accepted; implementation and provider coverage remain unverified. Do not make barcode lookup mandatory for product creation.
+
+### 12. Concurrent stock operations
 How should the backend handle simultaneous Add/Consume/edit operations against the same product so stock cannot become negative and no purchase or consumption is lost?
 
-**Status:** Technical architecture decision. Atomic backend validation is required; the exact database strategy is not yet designed.
+**Status:** Technical architecture decision. Atomic backend validation is required.
 
-### 12. Loading, empty, and error states
-What should users see when a category has no products, a product has no activity, data is loading, or a request fails? What recovery or retry actions should be available?
+### 13. Loading, empty, and error states
+What should users see when a category has no products, a product has no activity, a request is loading, the barcode is not found, a camera permission is denied, or an API request fails or is rate-limited?
 
-**Status:** Open UX and implementation detail.
+**Status:** Open UX and implementation detail. The Add product details path must remain available as a fallback.
 
+### 14. Product-name comparison and archived names
+The owner confirmed that product names must be unique within the same category. Define case/whitespace normalization and whether an archived product continues to reserve its name.
 
-### 13. Product-name comparison and archived names
-The product owner confirmed that product names must be unique within the same category. During detailed technical design, define how names are compared (including case and whitespace normalization) and whether an archived product continues to reserve its name in that category.
+**Status:** Open technical/detail decision.
 
-**Status:** Technical detail to settle before implementation. Do not silently choose the comparison or archived-name behavior.
+## C. Confirmed product decisions — not open questions
 
-## D. Already-confirmed decisions — not open questions
-
-These decisions are recorded in the Web PRD and must not be reopened as unanswered items:
-
-- One email-authenticated account owns one independent personal inventory.
-- Web categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Others is a flexible catch-all, not a business mode.
-- The four Web V1 categories are fixed: users cannot create, rename, or delete categories.
-- Low-stock thresholds are user-defined separately for each product. Do not apply one fixed threshold across products/users or infer it from household size; use the product's own measurement dimension. Provide a text input, and restrict its measurement to the product's supported units: g/kg for Mass, ml/L for Liquid, or whole-number Units for Count. No particular proposed screen layout is approved by this decision.
+- One email-authenticated account owns exactly one independent personal inventory. Separate accounts own separate inventories; no household invitations, member roles, shared access, or multiple inventories per account.
+- IntiVentory tracks physical household products and replenishable essentials only.
+- Bills, utilities, electricity, water, gas, Wi-Fi/internet, mobile recharges, rent, subscriptions, service-only charges, and long-term assets such as furniture/appliances are outside V1.
+- The four fixed V1 categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Others is only for physical household products that do not fit the first three categories.
+- Each fixed category has an application-provided SVG icon. Users cannot select or customize category icons. Individual products do not have emojis, decorative symbols, or user-assigned icons.
+- The personal inventory begins empty. A curated common-product catalogue is shown as suggestions during product creation; selecting a suggestion creates only that one product. The catalogue never bulk-populates the user's inventory.
+- Product creation has two user-facing paths: **Scan barcode** and **Add product details**. Do not label the second path "Manual typing" or "Manual entry."
+- Barcode decoding is a local camera workflow; external API lookup is a separate optional step. The user reviews returned information before saving. Scanning or lookup never records stock, a purchase, or a purchase amount. Unreadable, unknown, unavailable, or rate-limited lookups fall back to Add product details.
+- The barcode/API integration direction is accepted as a technical capability even when the free provider quota is limited. Do not promise comprehensive barcode coverage.
 - There is no separate Product Type field.
-- V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific labels such as bottles, bars, or packets.
-- Product names must be unique within the same category of a user's personal inventory; the rule is category-scoped rather than global across categories. Name-comparison normalization and archived-name reservation remain technical details to settle.
-- Each product has a combined current-stock balance; each Add/Purchase and Consume operation remains a distinct activity record.
-- Products can be Archive/Hidden without losing stock, Purchase/Add history, Consume history, or derived spending; archived products can be Restored with their prior data intact.
-- Permanent product deletion is allowed only when the product has zero Purchase/Add and zero Consume transactions. Show the permanent-delete option only when the product has no transaction history; products with even one transaction can be archived/restored but not permanently deleted.
-- Show a transaction's Delete option only during the first 30 minutes after its immutable original creation time; hide the option after expiry. The backend must still reject expired deletion requests.
-- Each Add/Purchase operation increases the existing available-stock balance; it never replaces prior stock (for example, 2 kg + 1 kg = 3 kg).
-- A Consume request greater than the available stock is rejected, an insufficient-stock alert is shown, and the stock remains unchanged.
-- Product details show Purchase/Add and Consume records together in chronological order. Compact activity filters were only an example, not an approved UI requirement.
-- Spending totals include Purchase/Add amounts only; Consume does not add spending.
-- New Purchase/Add and Consume records default to today. Users may select today or the previous six calendar dates; future dates are rejected.
-- Existing transactions are editable only while their current transaction date is within that seven-calendar-date window. Older transactions are read-only; changing an old record's date cannot make it editable again.
+- V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific count labels such as bottles, bars, or packets.
+- Product names must be unique within the same category of a user's personal inventory; name normalization and archived-name reservation remain to be settled.
+- Low-stock thresholds are user-defined separately for each product and use that product's measurement dimension.
+- Each product has one combined current-stock balance; each Add/Purchase and Consume operation remains a distinct activity record.
+- Every Add/Purchase increases existing stock and records quantity, amount, and date/time separately. An amount of ₹0 is valid for a free item.
+- Consume decreases stock and must be rejected when the requested quantity exceeds available stock.
+- Spending is derived only from inventory Purchase/Add amounts. Consume does not add spending. There is no separate expense-only record for bills or services.
+- Products can be archived and restored without losing stock or transaction history. Permanent product deletion is allowed only when no Purchase/Add or Consume transaction exists.
+- Transaction date entry defaults to today and allows today or the previous six calendar dates; future dates are rejected.
+- Existing transactions are editable only while their current transaction date is in that seven-calendar-date window. Older transactions are read-only; changing an old record's date cannot make it editable again.
 - A transaction may be deleted only within 30 minutes of its immutable original creation time. This is independent of the seven-day date/editing window.
-- Edits that would make derived stock negative must be rejected atomically.
-- The backend—not only frontend controls—must enforce date-window, edit, deletion, and stock-integrity rules.
+- Backend enforcement is required for date-window, edit, deletion, ownership, and stock-integrity rules.
 
 ## Updating this register
 
-When the owner answers a question:
-
-1. Record the approved behaviour in the authoritative [Web PRD](PRD.md).
-2. Remove it from the open section here or mark it **Resolved** with a link to the PRD change.
-3. Keep examples and design suggestions separate from approved requirements.
-4. Keep Kilo Code and supporting documentation aligned with the PRD.
-
+When an owner decision closes an open item:
+1. Update the authoritative [Web PRD](PRD.md).
+2. Remove the resolved item from the open sections or mark it resolved with a PRD link.
+3. Keep design proposals and technical implementation choices distinct from accepted product behavior.
+4. Keep [PRODUCT.md](../../PRODUCT.md), design references, API notes, and agent instructions aligned with the PRD.
