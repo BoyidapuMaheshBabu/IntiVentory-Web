@@ -78,7 +78,7 @@ The Web MVP is a personal inventory of physical household products, with purchas
 1. **Food & Kitchen**
 2. **Home Care & Cleaning**
 3. **Personal Care & Cosmetics**
-4. **Others** — a flexible catch-all for items that do not fit the first three categories.
+4. **Others** — physical household products and replenishable essentials that do not fit the first three categories.
 
 The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): text-based product records, curated product suggestions (never automatic inventory population), barcode scanning with optional external product lookup, Add product details for custom products, separate Add/Purchase records, Consume operations, combined current stock, three measurement dimensions (Mass, Liquid, Count), fixed SVG icons for the four categories only, chronological product activity, and purchase spending derived only from inventory Purchase/Add records. These are requirements, not a claim that the workflows are already implemented.
 
