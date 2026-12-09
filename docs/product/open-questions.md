@@ -6,6 +6,37 @@
 
 > Decisions explicitly recorded in the PRD are not open questions. Do not reopen them or silently change them during implementation.
 
+## Decision review: priority and recommendations (not owner approvals)
+
+This review separates decisions that protect data correctness from UI details and optional scope. The recommendations below are advisory; only an explicit owner decision changes the PRD.
+
+| Priority | Questions | Evaluation |
+|---|---|---|
+| **Resolve before inventory data/stock implementation** | 4, 5, 7, 8, 9, 10, 12, 14 | These affect data integrity, validation, database constraints, transaction rules, or calculations. Do not let implementation agents invent them mid-build. |
+| **Resolve before the relevant UI phase** | 1, 6, 13, 15 | These affect discoverability, accessibility, category presentation, empty/error recovery, and the stock-alert experience. They can be decided alongside the relevant Penpot screen review. |
+| **Prepare before the product-entry/catalogue phase** | 3, 11 | The custom product-details path must work independently. Curated suggestions and barcode lookup can be delivered after the basic product form; neither may block custom product creation. |
+| **Keep narrow in the first inventory release; consider later** | 2 | Keep the current-month purchase-spending summary on Home. Defer a feature-rich Spending page (custom ranges, multiple charts, distribution, and product rankings) until the inventory workflows are reliable and there is a clear user need. |
+
+### Product-scope assessment
+
+- **Core V1 value:** create physical household products, see current stock, add/purchase stock, consume stock, inspect product activity, and understand a simple purchase-spending summary.
+- **Keep in V1 direction:** the four fixed categories, empty inventory with selectable suggestions, custom product creation, per-product low-stock thresholds, and the optional barcode lookup path already recorded in the PRD.
+- **Do not add to this product:** bill/utilities tracking, income or budgets, general expense entry, household sharing, multiple inventories, or Android–Web synchronization.
+- **Potentially later:** advanced spending analytics, a comprehensive product catalogue, product search for large inventories, and richer notification channels. These should not delay the core inventory loop.
+- **Before public production use:** separately define backup/export, account deletion, and recovery expectations. They are important lifecycle responsibilities, but they do not need to expand the first inventory workflow implementation.
+
+### Recommended decisions to discuss
+
+1. Prefer an accessible click/tap action to open product details, rather than requiring long-press on Web.
+2. Use a 40-user-perceived-character product-name limit with Unicode-aware validation so multilingual product names are supported from the first database version.
+3. Preserve the measurement-dimension lock after the first stock transaction; allow changes before any transaction exists.
+4. Prefer trimmed, case-insensitive product-name uniqueness within a category. Archived products with history should continue reserving their names so restoring one cannot create a duplicate. Verify existing Android behavior before finalizing parity.
+5. Prefer a single canonical quantity representation and paise-safe INR storage; verify the Android implementation before setting Web precision and rounding.
+6. Design Add/Consume operations as atomic backend transactions. The stock balance must not become negative and ledger changes must not partially apply.
+7. Keep the detailed Spending page out of the first implementation sequence. The Home month-to-date total is sufficient for the initial inventory experience; revisit charts after core usage is proven.
+
+These are recommendations for owner review, not accepted requirements. The relevant open questions remain open until the owner decides.
+
 ## A. Remaining product and design decisions
 
 ### 1. Product-details interaction on Web
@@ -23,10 +54,14 @@ Which exact commonly used products and regionally appropriate product names shou
 
 **Status:** Content decision open. The catalogue approach itself is decided: suggestions are shown during product creation, the inventory starts empty, and only products explicitly selected by the user are created.
 
-### 4. Product-name validation parity
-Android limits product names to 40 characters. Should Web V1 use the same maximum length and whitespace validation?
+### 4. Product-name validation — resolved
+- Maximum length: 40 user-perceived characters, counted as Unicode grapheme clusters.
+- Support Unicode product names from the first database version; do not restrict saved product names to the current app-interface language.
+- Trim leading/trailing whitespace and normalize repeated whitespace.
+- Apply equivalent validation in the frontend and backend.
+- Keep app-interface translations separate from saved product names; changing the interface language must not automatically translate or rewrite product names.
 
-**Status:** Open parity decision.
+**Status:** Owner-confirmed 2026-12-09. Recorded in the authoritative PRD. Case-insensitive uniqueness and archived-name reservation remain open under Question 14.
 
 ### 5. Measurement-dimension lock after transactions
 Android allows the measurement dimension to be changed while a product has no transaction history, then locks that dimension once a transaction exists. Should Web V1 preserve this safeguard?
@@ -37,6 +72,19 @@ Android allows the measurement dimension to be changed while a product has no tr
 The product decision is set: each of the four fixed categories has one application-provided SVG icon; users cannot customize them, and individual products have no icons or emojis.
 
 **Status:** Product behavior decided. Exact SVG artwork, visual weight, and placement remain for design review.
+
+### 15. Low-stock alert setup and presentation
+The threshold is configured by the user per product, uses that product's measurement dimension/unit, and can be changed later. A product is low-stock when current stock is less than or equal to its configured threshold. No universal value is prefilled or inferred from household size.
+
+**Confirmed UI behavior:** The Stock alert control appears in both product creation and edit forms. It is ON by default for a newly created product. When ON, show a threshold quantity control below it with both a range/slider and direct numeric entry. Adapt the slider range to the product's unit and quantity scale rather than using one fixed range. The user can switch it OFF. On edit, show the saved enabled/disabled state and threshold.
+
+Still decide:
+- Must the user enter a threshold to save a product, or may the field be skipped?
+- Should the low-stock state be shown only within the app (for example, on product/category views), or should browser/device notifications also be considered?
+- How should a newly created product with zero stock be described: low stock, out of stock, or a separate initial state?
+- What visual treatment and recovery/action should accompany the alert?
+
+**Status:** Default-ON behavior and the threshold-control interaction are owner-confirmed and recorded in the PRD. Threshold required/optional behavior, alert delivery, zero-stock classification, and final visual treatment remain open.
 
 ## B. Technical questions to settle during design
 
@@ -104,7 +152,8 @@ The owner confirmed that product names must be unique within the same category. 
 - There is no separate Product Type field.
 - V1 has exactly three measurement dimensions: Mass (g/kg), Liquid (ml/L), and generic Units (whole-number count). Do not add item-specific count labels such as bottles, bars, or packets.
 - Product names must be unique within the same category of a user's personal inventory; name normalization and archived-name reservation remain to be settled.
-- Low-stock thresholds are user-defined separately for each product and use that product's measurement dimension.
+- Product names support Unicode text from the first database version, independent of the current app-interface language. Maximum length is 40 user-perceived characters (Unicode grapheme clusters); trim leading/trailing whitespace and normalize repeated whitespace, with equivalent frontend/backend validation. Interface translations remain separate from saved product names.
+- Low-stock thresholds are user-defined separately for each product, configured during product creation, editable later, and measured in that product's supported dimension/unit. No universal numeric value is prefilled. Current stock at or below the threshold is the low-stock state; whether the field may be skipped and how alerts are delivered remain open.
 - Each product has one combined current-stock balance; each Add/Purchase and Consume operation remains a distinct activity record.
 - Every Add/Purchase increases existing stock and records quantity, amount, and date/time separately. An amount of ₹0 is valid for a free item.
 - Consume decreases stock and must be rejected when the requested quantity exceeds available stock.
