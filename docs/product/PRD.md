@@ -165,7 +165,6 @@ Low-stock thresholds are configurable by the user **per product**.
 - The user can switch Stock alert OFF. When OFF, threshold-based low-stock alerting is disabled for that product.
 - Do not prefill a universal threshold or infer one from household size; the user chooses the quantity that makes sense for their household and usage.
 - A product is in the low-stock state when its current available stock is **less than or equal to** its user-defined threshold.
-- Provide direct numeric entry alongside the range/slider so the threshold can be set precisely. The control must respect the product's supported unit and quantity precision.
 - The threshold input must use the measurement dimension and supported units of the product:
   - **Mass:** g or kg.
   - **Liquid:** ml or L.
