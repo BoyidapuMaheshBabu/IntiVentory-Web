@@ -3,7 +3,7 @@
 ## Home screen visual reference
 
 - **Reference:** [Home screen design SVG](./home-inventory-screen.svg)
-- **Status:** Updated product-aligned visual reference; not implemented UI.
+- **Status:** Updated product-aligned reference draft; final screen design review and implementation are still pending.
 - **Primary target:** Mobile.
 - **Secondary target:** Desktop, adapted from the mobile information hierarchy.
 
