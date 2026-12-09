@@ -34,7 +34,7 @@ IntiVentory Web is a separate online-first application from the native IntiVento
 - Individual products have no assigned emoji or decorative symbol. Product identity is communicated by its name and stock information.
 - The personal inventory starts empty. When adding a product, users may select a curated common-product suggestion or create a custom product; the catalogue never prepopulates the user's inventory.
 - Product creation offers two paths: Scan barcode, or Add product details. Barcode scanning decodes locally and can request an external product-data lookup; all returned details require user review before saving.
-- Low-stock thresholds are set by the user per product, using that product's measurement dimension; no universal or household-size-derived threshold is applied. Use a text input with the product's supported measurement unit (Mass: g/kg; Liquid: ml/L; Count: whole-number Units).
+- During product creation, the user configures a low-stock threshold for that product using its supported measurement unit (Mass: g/kg; Liquid: ml/L; Count: whole-number Units). No universal or household-size-derived value is prefilled; the user can change the threshold later. The low-stock state begins when current stock is at or below the threshold. Whether the field may be skipped and how alerts are delivered remain open in the PRD.
 - These four categories are fixed for V1; users cannot create, rename, or delete categories.
 - The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
 - Product names must be unique within the same category of a personal inventory; duplicate names in different categories are not prohibited by this category-scoped rule.
