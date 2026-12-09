@@ -42,9 +42,9 @@ docs/
 | [Open Product & Technical Questions](product/open-questions.md) | Consolidated working register of unanswered owner decisions, Android-to-Web parity checks, and technical questions; subordinate to the PRD |
 | [PRODUCT.md](../PRODUCT.md) | Concise Impeccable product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
 | [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
-| [Money Management notes](product/money-management.md) | Supporting feature notes and previously discussed dashboard direction; subordinate to the PRD and clearly marks unresolved details |
+| [Purchase Spending notes](product/money-management.md) | Supporting notes for spending derived only from inventory Purchase/Add records; not a general money-management specification |
 | [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
-| [API and integration notes](api/contracts.md) | Exploratory integration boundaries; no proposed contract is approved until designed |
+| [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the accepted but unimplemented barcode-scanning and external product-lookup direction |
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
 | [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |

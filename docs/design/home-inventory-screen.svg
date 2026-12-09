@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
-  <title id="title">IntiVentory — Mobile-first Home screen concept</title>
-  <desc id="desc">Approved mobile-first Home screen design reference for IntiVentory Web. Mobile is the primary design target; desktop adapts the same information hierarchy.</desc>
+  <title id="title">IntiVentory — Personal inventory Home screen reference</title>
+  <desc id="desc">Updated mobile-first Home screen visual reference for IntiVentory Web. Mobile is the primary design target; desktop adapts the same information hierarchy.</desc>
   <!--
-    DESIGN STATUS: APPROVED DESIGN REFERENCE — NOT IMPLEMENTED UI.
+    DESIGN STATUS: UPDATED PRODUCT-ALIGNED VISUAL REFERENCE — NOT IMPLEMENTED UI.
     PRODUCT: IntiVentory Web
     PRIMARY TARGET: Mobile (390 x 844 reference viewport)
     SECONDARY TARGET: Desktop, adapted from the mobile information hierarchy.
     HOME HIERARCHY:
-      1. Household overview: total items and low-stock count.
+      1. Personal inventory overview: product count and low-stock count.
       2. Monthly spending summary.
       3. Low-stock alert.
       4. Four touch-friendly quick actions.
-      5. Recent household activity below the primary actions.
-    NAVIGATION: Fixed bottom navigation on mobile: Home, Inventory, Money, Activity.
+      5. Recent inventory activity below the primary actions.
+    NAVIGATION: Fixed bottom navigation on mobile: Home, Inventory, Spending, Activity.
     RESPONSIVE PRINCIPLE: Do not squeeze a desktop dashboard into mobile. Desktop may
     expand into columns/sidebar while preserving task priority and content order.
-    INTERACTION PRINCIPLE: Inventory browsing, adding items, quantity changes and
-    expense recording must be designed for touch-first use.
+    INTERACTION PRINCIPLE: Inventory browsing, product creation, purchase recording and
+    stock consumption must be designed for touch-first use.
     DATA NOTE: All quantities, dates and amounts shown are illustrative placeholders.
     BUSINESS RULES: This reference does not decide stock semantics, transaction
-    accounting, household membership or database schema.
+    accounting, personal inventory ownership rules or database schema.
     BRAND: Preserve the existing IntiVentory brand commitments in PRODUCT.md.
   -->
   <defs>
@@ -46,19 +46,19 @@
   <rect y="27" width="390" height="62" fill="#fff"/>
   <image href="../assets/intiventory-app-icon.svg" x="18" y="39" width="37" height="37"/>
   <text x="65" y="57" fill="#273832" font-size="17" font-weight="700">IntiVentory</text>
-  <text x="65" y="71" fill="#52665C" font-size="11">MY HOUSEHOLD</text>
+  <text x="65" y="71" fill="#52665C" font-size="11">MY INVENTORY</text>
   <circle cx="352" cy="57" r="17" fill="#E8F0E9"/>
   <text x="352" y="61" text-anchor="middle" fill="#2F6B62" font-size="12" font-weight="700">H</text>
   <path d="M0 89H390" stroke="#E3E9E3"/>
-  <text x="20" y="138" class="heading">Your home at a glance</text>
-  <text x="20" y="158" class="muted">Everything important, in one place.</text>
+  <text x="20" y="138" class="heading">Your inventory at a glance</text>
+  <text x="20" y="158" class="muted">Household products, stock and purchases in one place.</text>
   <rect x="20" y="190" width="168" height="103" rx="14" class="card"/>
   <rect x="34" y="204" width="30" height="30" rx="9" fill="#E8F0E9"/>
   <g class="icon" transform="translate(41 212)">
     <rect x="0" y="0" width="6" height="6" rx="1"/><rect x="10" y="0" width="6" height="6" rx="1"/>
     <rect x="0" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/>
   </g>
-  <text x="34" y="257" fill="#52665C" font-size="11" font-weight="600">TOTAL ITEMS</text>
+  <text x="34" y="257" fill="#52665C" font-size="11" font-weight="600">PRODUCTS</text>
   <text x="34" y="281" fill="#273832" font-size="25" font-weight="700">248</text>
   <rect x="202" y="190" width="168" height="103" rx="14" class="card"/>
   <rect x="216" y="204" width="30" height="30" rx="9" fill="#fbf1e3"/>
@@ -70,7 +70,7 @@
   <rect x="20" y="305" width="350" height="62" rx="13" class="card"/>
   <rect x="34" y="320" width="33" height="33" rx="10" fill="#E8F0E9"/>
   <text x="50" y="342" text-anchor="middle" fill="#2F6B62" font-size="16">₹</text>
-  <text x="79" y="329" fill="#52665C" font-size="11" font-weight="600">THIS MONTH'S SPENDING</text>
+  <text x="79" y="329" fill="#52665C" font-size="11" font-weight="600">THIS MONTH'S PURCHASE SPENDING</text>
   <text x="79" y="351" fill="#273832" font-size="18" font-weight="700">₹12,450</text>
   <text x="351" y="343" text-anchor="end" fill="#2F6B62" font-size="11">View</text>
   <path class="icon" d="M356 339H366M362 335L366 339L362 343"/>
@@ -79,22 +79,22 @@
   <g class="warning-icon" transform="translate(39 409)">
     <path d="M6 0L12 12H0Z"/><path d="M6 4V7M6 9.5V10"/>
   </g>
-  <text x="68" y="408" fill="#73532c" font-size="12" font-weight="700">8 items running low</text>
-  <text x="68" y="426" fill="#805E34" font-size="11">Check your household stock</text>
+  <text x="68" y="408" fill="#73532c" font-size="12" font-weight="700">8 products running low</text>
+  <text x="68" y="426" fill="#805E34" font-size="11">Review available stock</text>
   <text x="348" y="421" text-anchor="end" fill="#875B27" font-size="11" font-weight="700">View</text>
   <path class="warning-icon" d="M354 417H364M360 413L364 417L360 421"/>
   <text x="20" y="486" fill="#273832" font-size="16" font-weight="700">Quick actions</text>
   <rect x="20" y="500" width="168" height="62" rx="12" fill="#2F6B62"/>
   <g class="icon-white" transform="translate(35 512)"><path d="M8 1V17M0 9H16"/></g>
-  <text x="37" y="546" fill="#fff" font-size="12" font-weight="700">Add an item</text>
+  <text x="37" y="546" fill="#fff" font-size="12" font-weight="700">Add product</text>
   <rect x="202" y="500" width="168" height="62" rx="12" fill="#e9f3ed"/>
   <text x="219" y="525" fill="#2F6B62" font-size="17">₹</text>
-  <text x="219" y="546" fill="#2F6B62" font-size="12" font-weight="700">Record expense</text>
+  <text x="219" y="546" fill="#2F6B62" font-size="12" font-weight="700">Add purchase</text>
   <rect x="20" y="572" width="168" height="62" rx="12" fill="#fff" stroke="#E3E9E3"/>
   <g class="icon" transform="translate(35 584)">
     <path d="M16 6V1L12 5 M16 6A7 7 0 1 0 17 12"/>
   </g>
-  <text x="37" y="618" fill="#273832" font-size="12" font-weight="700">Update stock</text>
+  <text x="37" y="618" fill="#273832" font-size="12" font-weight="700">Consume stock</text>
   <rect x="202" y="572" width="168" height="62" rx="12" fill="#fff" stroke="#E3E9E3"/>
   <g class="icon" transform="translate(218 584)">
     <circle cx="9" cy="9" r="7"/><path d="M9 5V9L12 11"/>
@@ -125,7 +125,7 @@
   </g>
   <text x="136" y="801" text-anchor="middle" fill="#52665C" font-size="11">Inventory</text>
   <text x="234" y="780" text-anchor="middle" fill="#52665C" font-size="16">₹</text>
-  <text x="234" y="801" text-anchor="middle" fill="#52665C" font-size="11">Money</text>
+  <text x="234" y="801" text-anchor="middle" fill="#52665C" font-size="11">Spending</text>
   <g class="icon-muted" transform="translate(324 765)">
     <circle cx="8" cy="8" r="7"/><path d="M8 4V8L11 10"/>
   </g>

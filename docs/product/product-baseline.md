@@ -99,8 +99,9 @@ The Web-specific product requirements are now recorded in the [authoritative Web
 The following Web capabilities are not yet implemented:
 
 - Inventory catalogue and inventory CRUD.
+- Curated product suggestions (without auto-populating user inventory), custom product details, and barcode/API lookup.
 - Stock movement ledger and Add/Use workflows.
-- Expense records and spending insights.
+- Purchase-spending insights derived only from inventory purchase records.
 - A verified cross-platform account or synchronization system.
 - An established automated unit, integration, or end-to-end test suite.
 - A production hosting decision and deployment pipeline.

@@ -73,14 +73,14 @@ Both applications share the IntiVentory product identity, but they have separate
 
 ## Product Direction
 
-The Web MVP is defined around one personal inventory per email-authenticated account. Its four categories are:
+The Web MVP is a personal inventory of physical household products, with purchase-spending visibility derived only from those products. Bills, utilities, recharges, rent, subscriptions, service-only charges, and long-term household assets are outside scope. Each email-authenticated account owns one independent inventory. Its four fixed categories are:
 
 1. **Food & Kitchen**
 2. **Home Care & Cleaning**
 3. **Personal Care & Cosmetics**
-4. **Others** — a flexible catch-all for items that do not fit the first three categories.
+4. **Others** — physical household products and replenishable essentials that do not fit the first three categories.
 
-The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): product creation, separate Add/purchase records, Consume operations, combined current stock, three measurement dimensions (Mass, Liquid, Count) and combined chronological Purchase/Add and Consume activity history, and current-month purchase spending. These are requirements, not a claim that the inventory workflows are already implemented.
+The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): text-based product records, curated product suggestions (never automatic inventory population), barcode scanning with optional external product lookup, Add product details for custom products, separate Add/Purchase records, Consume operations, combined current stock, three measurement dimensions (Mass, Liquid, Count), fixed SVG icons for the four categories only, chronological product activity, and purchase spending derived only from inventory Purchase/Add records. These are requirements, not a claim that the workflows are already implemented.
 
 ### Product Principles
 
@@ -88,7 +88,7 @@ The core product behaviour is documented in the [authoritative Web PRD](docs/pro
 2. **Clear records:** Design stock and spending around reliable, traceable records.
 3. **Consistent identity:** Preserve the approved IntiVentory logo, colors, and Telugu tagline.
 4. **Security by design:** Enforce access rules at the backend and database boundary, not only in the UI.
-5. **Incremental delivery:** Build and verify the foundation before adding inventory and finance workflows.
+5. **Incremental delivery:** Build and verify the foundation before adding inventory and inventory-purchase-spending workflows.
 6. **Honest product status:** Distinguish implemented behavior from proposals and future work.
 
 ---
