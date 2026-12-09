@@ -36,7 +36,7 @@ The Web MVP should enable a user to:
 - Record each stock purchase separately, including its quantity, amount paid, and date/time.
 - Record consumption of an existing product.
 - See the combined current stock for each product.
-- Set a user-defined low-stock threshold for each product during product creation and change it later.
+- Use a Stock alert control that is ON by default for new products; configure a user-defined threshold during creation and edit it later. The control is available in both product creation and edit forms.
 - See an individual product's total purchase spending and a combined chronological activity history containing both purchases/additions and consumption.
 - See the current month's purchase spending from the first day of the month through the current date.
 
@@ -121,7 +121,7 @@ The user creates a product by entering:
   - **Mass:** grams (g) or kilograms (kg).
   - **Liquid:** millilitres (ml) or litres (L).
   - **Count / Units:** a whole-number count of individual items. All countable products use the same generic **Units** measurement, regardless of what the item is (for example, 2 shampoo bottles, 3 soap bars, or 1 packet are recorded as 2, 3, or 1 Units). Do not introduce separate measurement labels such as bottles, bars, or packets in Version 1.
-- A **user-defined low-stock threshold** for the new product, entered using that product's same measurement dimension and supported unit. The threshold is configured during product creation and can be changed later (see Section 6.1). The application does not assign a universal numeric value.
+- A **Stock alert** control, ON by default for a newly created product. When enabled, the form presents a user-defined low-stock threshold control for that product, using its same measurement dimension and supported unit. The user can switch the alert OFF. The threshold can be changed later in the product-edit form. The application does not assign a universal numeric threshold value (see Section 6.1).
 
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
@@ -160,17 +160,19 @@ Low-stock thresholds are configurable by the user **per product**.
 - The user chooses the minimum quantity they want to maintain for each product; do not impose one fixed threshold across all products or users.
 - Different households and usage patterns vary, so the application must not infer a threshold from household size or apply an automatic universal value.
 - The threshold must use the same measurement dimension as its product: Mass, Liquid, or Count. It must not mix incompatible dimensions.
-- The user configures the threshold in the product-creation form and must be able to change it later for that individual product.
+- The Stock alert control is visible in both product creation and product edit forms. For a newly created product, it is ON by default. On edit, show the product's saved enabled/disabled state and saved threshold rather than resetting it.
+- When Stock alert is ON, show a threshold quantity control below the switch. Provide both a range/slider interaction and direct numeric entry so the user can choose a quantity and enter a precise value. The slider's range must adapt to the product's measurement unit and sensible quantity scale; do not impose one universal fixed range.
+- The user can switch Stock alert OFF. When OFF, threshold-based low-stock alerting is disabled for that product.
 - Do not prefill a universal threshold or infer one from household size; the user chooses the quantity that makes sense for their household and usage.
 - A product is in the low-stock state when its current available stock is **less than or equal to** its user-defined threshold.
-- Provide a text input for the user to enter the minimum stock quantity. This is the confirmed input approach; any particular screen layout or styling shown in a visual proposal is not thereby approved.
+- Provide direct numeric entry alongside the range/slider so the threshold can be set precisely. The control must respect the product's supported unit and quantity precision.
 - The threshold input must use the measurement dimension and supported units of the product:
   - **Mass:** g or kg.
   - **Liquid:** ml or L.
   - **Count:** generic Units, using whole-number quantities only.
 - Do not show or accept an incompatible measurement unit for the selected product. The user-entered threshold represents a quantity of that product, not a separate free-form measurement type.
 
-The threshold control must appear during product creation, but whether a value is mandatory or may be skipped remains open. Also open are the visual alert treatment, whether an alert is limited to in-app status or uses browser/device notifications, how a newly created zero-stock product is classified, and the final screen layout. The low-stock boundary itself is defined above as current stock less than or equal to the threshold. The previously shared SVG was a proposal only and is not an approved UI design.
+The Stock alert control and its default state are decided: it is ON by default for new products and is available in product creation and edit forms. The threshold quantity control appears below the switch when enabled and offers both a range/slider and direct numeric entry. The slider range must adapt to the selected unit/quantity scale; no universal numeric threshold is prefilled. Still open are whether the threshold may be skipped before saving, whether alerts are in-app only or also browser/device notifications, how a newly created zero-stock product is classified, and the final visual treatment/layout. The low-stock boundary is current stock less than or equal to the configured threshold.
 
 ### 6.2 Product archive, restore, and permanent deletion
 
@@ -344,7 +346,7 @@ This is the existing Android behaviour and the current product reference for Web
 | User action | Required product result |
 |---|---|
 | Open a category | Show products belonging to that category |
-| Add Product | Create a product with a name that is unique within its selected category, one of the three measurement dimensions, and a user-defined low-stock threshold configured during creation |
+| Add Product | Create a product with a name unique within its selected category and one of the three measurement dimensions; show Stock alert ON by default and present the threshold quantity control while enabled |
 | Add stock | Increase the existing available stock by the entered quantity and record a distinct purchase/addition |
 | Add a free item | Accept the purchase with amount ₹0 |
 | Add invalid values | Reject missing required values and negative quantity/amount |
@@ -423,7 +425,7 @@ At the time this baseline was recorded:
 | Product creation | Behaviour defined at product level; Web workflow not implemented |
 | Add and Consume operations | Behaviour defined; Web workflows not implemented |
 | Current-stock display | Behaviour defined; Web feature not implemented |
-| Per-product low-stock threshold | User-defined threshold during product creation and editable later; alert UI and Web implementation not yet designed or implemented |
+| Per-product Stock alert | Creation/edit control specified; ON by default for new products, with adaptive range/slider plus direct numeric threshold entry when enabled. Runtime UI and behavior not implemented |
 | Product activity history (purchases and consumption) | Behaviour defined; Web feature not implemented |
 | Current-month inventory purchase-spending summary | Android reference behaviour recorded; Web dashboard not implemented |
 | Product suggestion catalogue | Direction defined; curated suggestion data not implemented |
