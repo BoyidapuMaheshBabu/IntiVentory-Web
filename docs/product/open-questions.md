@@ -61,6 +61,8 @@ Which exact commonly used products and regionally appropriate product names shou
 - Apply equivalent validation in the frontend and backend.
 - Keep app-interface translations separate from saved product names; changing the interface language must not automatically translate or rewrite product names.
 
+**Implementation verification required (not an open product decision):** The owner-confirmed behavior is settled, but the Unicode comparison implementation is not yet verified. Before creating the Supabase/PostgreSQL constraint, validate the canonicalization/case-folding strategy, database collation behavior, and category-scoped uniqueness across active and archived rows. Do not rely on frontend checks or assume `toLowerCase()` / `lower()` alone provides the required Unicode semantics. Follow the implementation warning in the [PRD](PRD.md); raise a technical review item if the proposed database behavior changes the confirmed equivalence rules.
+
 **Status:** Owner-confirmed 2026-12-09. Recorded in the authoritative PRD. Case-insensitive uniqueness and archived-name reservation remain open under Question 14.
 
 ### 5. Measurement-dimension lock after transactions
