@@ -16,13 +16,13 @@ An individual user signs in with an email-based account. Each account owns exact
 
 ## Product Purpose
 
-IntiVentory Web is a personal inventory and spending-tracking application. It helps a user understand the stock they have, record separate purchases and consumption, inspect product-level stock and purchase history, and see current-month purchase spending.
+IntiVentory Web is a personal household-item inventory application. It helps an individual track physical household products, available stock, purchases, consumption, product history, and spending derived only from purchases of items in that inventory.
 
 The problem, product scope, confirmed workflows, validation rules, and open decisions are maintained in the authoritative [Web PRD](docs/product/PRD.md).
 
 ## Positioning
 
-A simple way to manage household items and their purchase spending, with a flexible fourth category for items that do not fit the three predefined categories.
+A simple personal inventory for physical household items and replenishable essentials, with purchase-spending visibility. The fourth category, Others, is reserved for physical household items that do not fit the first three categories.
 
 ## Operating Context
 
@@ -30,7 +30,10 @@ IntiVentory Web is a separate online-first application from the native IntiVento
 
 ## Product Capabilities and Constraints
 
-- The Web MVP defines four categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
+- The Web MVP defines four fixed categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Each category has a fixed, application-provided SVG icon; users cannot change category icons.
+- Individual products have no assigned emoji or decorative symbol. Product identity is communicated by its name and stock information.
+- The personal inventory starts empty. When adding a product, users may select a curated common-product suggestion or create a custom product; the catalogue never prepopulates the user's inventory.
+- Product creation offers two paths: Scan barcode, or Add product details. Barcode scanning decodes locally and can request an external product-data lookup; all returned details require user review before saving.
 - Low-stock thresholds are set by the user per product, using that product's measurement dimension; no universal or household-size-derived threshold is applied. Use a text input with the product's supported measurement unit (Mass: g/kg; Liquid: ml/L; Count: whole-number Units).
 - These four categories are fixed for V1; users cannot create, rename, or delete categories.
 - The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
@@ -45,7 +48,8 @@ IntiVentory Web is a separate online-first application from the native IntiVento
 - Each purchase remains a distinct dated/time-stamped record; repeated purchases contribute to combined current stock and product purchase spending.
 - The Home spending reference is current-calendar-month purchase spending from the first day through the current date. The exact Web adaptation remains open.
 - Do not introduce a multi-member household model, household invitations/roles, multiple inventories per account, or a dedicated multi-business inventory mode.
-- Do not assume how service-only expenses (for example, Wi-Fi with no stock quantity) are represented; this remains an open product decision in the PRD.
+- IntiVentory tracks physical household inventory items only. Bills, utilities, recharges, rent, subscriptions, service-only charges, and long-term household assets are outside the product scope; Others does not make them valid inventory products.
+- Barcode lookup is a convenience, not a dependency. A user must still be able to create a product through Add product details when a barcode is unreadable, not found, or the lookup service is unavailable.
 - Supabase is the selected backend platform. Inventory schema, stock-operation implementation, and inventory-specific RLS are not yet implemented.
 - Keep the project within the ₹0 budget target; check quotas and billing conditions before relying on hosted services.
 
