@@ -36,6 +36,7 @@ The Web MVP should enable a user to:
 - Record each stock purchase separately, including its quantity, amount paid, and date/time.
 - Record consumption of an existing product.
 - See the combined current stock for each product.
+- Set a user-defined low-stock threshold for each product during product creation and change it later.
 - See an individual product's total purchase spending and a combined chronological activity history containing both purchases/additions and consumption.
 - See the current month's purchase spending from the first day of the month through the current date.
 
@@ -120,6 +121,7 @@ The user creates a product by entering:
   - **Mass:** grams (g) or kilograms (kg).
   - **Liquid:** millilitres (ml) or litres (L).
   - **Count / Units:** a whole-number count of individual items. All countable products use the same generic **Units** measurement, regardless of what the item is (for example, 2 shampoo bottles, 3 soap bars, or 1 packet are recorded as 2, 3, or 1 Units). Do not introduce separate measurement labels such as bottles, bars, or packets in Version 1.
+- A **user-defined low-stock threshold** for the new product, entered using that product's same measurement dimension and supported unit. The threshold is configured during product creation and can be changed later (see Section 6.1). The application does not assign a universal numeric value.
 
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
@@ -158,7 +160,9 @@ Low-stock thresholds are configurable by the user **per product**.
 - The user chooses the minimum quantity they want to maintain for each product; do not impose one fixed threshold across all products or users.
 - Different households and usage patterns vary, so the application must not infer a threshold from household size or apply an automatic universal value.
 - The threshold must use the same measurement dimension as its product: Mass, Liquid, or Count. It must not mix incompatible dimensions.
-- The user must be able to set and change the threshold for an individual product.
+- The user configures the threshold in the product-creation form and must be able to change it later for that individual product.
+- Do not prefill a universal threshold or infer one from household size; the user chooses the quantity that makes sense for their household and usage.
+- A product is in the low-stock state when its current available stock is **less than or equal to** its user-defined threshold.
 - Provide a text input for the user to enter the minimum stock quantity. This is the confirmed input approach; any particular screen layout or styling shown in a visual proposal is not thereby approved.
 - The threshold input must use the measurement dimension and supported units of the product:
   - **Mass:** g or kg.
@@ -166,7 +170,7 @@ Low-stock thresholds are configurable by the user **per product**.
   - **Count:** generic Units, using whole-number quantities only.
 - Do not show or accept an incompatible measurement unit for the selected product. The user-entered threshold represents a quantity of that product, not a separate free-form measurement type.
 
-The exact warning presentation, default enabled/disabled state, threshold-boundary behavior, and final screen layout remain for design review. The previously shared SVG was a proposal only and is not an approved UI design.
+The threshold control must appear during product creation, but whether a value is mandatory or may be skipped remains open. Also open are the visual alert treatment, whether an alert is limited to in-app status or uses browser/device notifications, how a newly created zero-stock product is classified, and the final screen layout. The low-stock boundary itself is defined above as current stock less than or equal to the threshold. The previously shared SVG was a proposal only and is not an approved UI design.
 
 ### 6.2 Product archive, restore, and permanent deletion
 
@@ -272,7 +276,7 @@ Version 1 follows the Android core transaction behaviour while applying a Web-sp
 - A successful deletion removes the transaction and recalculates affected stock and spending totals.
 
 **Backend enforcement**
-- The backend must enforce the date-entry window, editing eligibility, and deletion rules, plus the product permanent-deletion eligibility rule in Section 6.1. Frontend controls may communicate whether an action is available, but hiding or disabling a control is not the enforcement or integrity boundary.
+- The backend must enforce the date-entry window, editing eligibility, and deletion rules, plus the product permanent-deletion eligibility rule in Section 6.2. Frontend controls may communicate whether an action is available, but hiding or disabling a control is not the enforcement or integrity boundary.
 - The backend must reject out-of-window dates, edits to out-of-window records, future-dated records, and expired deletion requests even if a client bypasses the UI or sends a direct request.
 - Updates and deletions that affect stock or spending must execute atomically so validation failures cannot leave partially updated records or derived totals.
 
@@ -340,7 +344,7 @@ This is the existing Android behaviour and the current product reference for Web
 | User action | Required product result |
 |---|---|
 | Open a category | Show products belonging to that category |
-| Add Product | Create a product with a name that is unique within its selected category and one of the three measurement dimensions (Mass, Liquid, or Count) |
+| Add Product | Create a product with a name that is unique within its selected category, one of the three measurement dimensions, and a user-defined low-stock threshold configured during creation |
 | Add stock | Increase the existing available stock by the entered quantity and record a distinct purchase/addition |
 | Add a free item | Accept the purchase with amount ₹0 |
 | Add invalid values | Reject missing required values and negative quantity/amount |
@@ -354,7 +358,7 @@ This is the existing Android behaviour and the current product reference for Web
 | Edit a transaction | Allow editing only while the existing transaction date is within the seven-calendar-date window; preserve the original creation timestamp |
 | Delete a transaction | Show the Delete option only during the first 30 minutes after original creation; hide it after expiry and enforce the limit on the backend |
 | Consume more than available | Reject the operation and show a red insufficient-stock alert |
-| Open product details | Show product identity, category/type, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
+| Open product details | Show product identity, category and measurement dimension, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
 | Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
 | View Home spending | Show current calendar-month purchase spending through the current date |
 
@@ -383,7 +387,7 @@ These questions remain open. Kilo Code and other contributors must not invent an
 | Product-name normalization | How should case, whitespace, and archived product names be handled when enforcing the confirmed category-scoped uniqueness rule? |
 | Transaction date/timezone | Which timezone determines the seven-calendar-date window and transaction date boundaries? How is transaction time captured and displayed? |
 | Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
-| Low-stock presentation | What warning presentation, default state, and boundary behavior should be used for the already-confirmed user-defined per-product threshold? |
+| Low-stock alert UX | Must the threshold be entered or may it be skipped during product creation? How should low-stock state be shown or delivered, and how should a newly created zero-stock product be classified? |
 | Starter suggestion catalogue | Which exact common products and regionally appropriate names should appear under each category? |
 | Spending summary | Confirm the Web display, currency formatting, precision, and rounding rules. |
 | Web spending view | Which additional purchase-spending visualizations or date-range controls, if any, belong in V1? |
@@ -419,6 +423,7 @@ At the time this baseline was recorded:
 | Product creation | Behaviour defined at product level; Web workflow not implemented |
 | Add and Consume operations | Behaviour defined; Web workflows not implemented |
 | Current-stock display | Behaviour defined; Web feature not implemented |
+| Per-product low-stock threshold | User-defined threshold during product creation and editable later; alert UI and Web implementation not yet designed or implemented |
 | Product activity history (purchases and consumption) | Behaviour defined; Web feature not implemented |
 | Current-month inventory purchase-spending summary | Android reference behaviour recorded; Web dashboard not implemented |
 | Product suggestion catalogue | Direction defined; curated suggestion data not implemented |
