@@ -18,6 +18,7 @@ docs/
 │   └── system-design.md
 ├── design/
 │   ├── README.md
+│   ├── frontend-polish-checklist.md
 │   ├── home-inventory-screen.svg
 │   └── login-page.md
 ├── security/
@@ -46,6 +47,7 @@ docs/
 | [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
 | [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the accepted but unimplemented barcode-scanning and external product-lookup direction |
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
+| [Frontend design & polish checklist](design/frontend-polish-checklist.md) | 17-point visual and frontend quality review checklist |
 | [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
 
