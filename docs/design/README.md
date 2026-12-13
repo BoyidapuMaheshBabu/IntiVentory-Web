@@ -1,5 +1,9 @@
 # IntiVentory Web — Design References
 
+## Frontend design & polish checklist
+
+- **Checklist:** [17-point frontend design & polish checklist](./frontend-polish-checklist.md)
+
 ## Home screen visual reference
 
 - **Reference:** [Home screen design SVG](./home-inventory-screen.svg)
