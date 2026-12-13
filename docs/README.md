@@ -29,6 +29,8 @@ docs/
 │   └── environments.md
 ├── quality/
 │   └── test-strategy.md
+├── post-completion/
+│   └── product-demo-video.md
 └── assets/
     ├── intiventory-app-icon.svg
     └── intiventory-logo.svg
@@ -47,6 +49,7 @@ docs/
 | [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the accepted but unimplemented barcode-scanning and external product-lookup direction |
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
 | [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
+| [Post-completion product demo video](post-completion/product-demo-video.md) | Deferred brief for producing an approved, portfolio-ready IntiVentory Web demonstration video after MVP completion |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
 
 ## Shared Product Identity
