@@ -10,6 +10,11 @@ docs/
 ├── product/
 │   ├── PRD.md
 │   ├── open-questions.md
+│   ├── future-decisions/
+│   │   ├── README.md
+│   │   ├── v1.1.md
+│   │   ├── v2.md
+│   │   └── later.md
 │   ├── product-baseline.md
 │   └── money-management.md
 ├── development/
@@ -39,8 +44,9 @@ docs/
 
 | Document | Responsibility |
 |---|---|
-| [Product Requirements Document](product/PRD.md) | **Single authoritative source** for IntiVentory Web purpose, user model, categories, workflows, validation, scope, and open product decisions |
-| [Open Product & Technical Questions](product/open-questions.md) | Consolidated working register of unanswered owner decisions, Android-to-Web parity checks, and technical questions; subordinate to the PRD |
+| [Product Requirements Document](product/PRD.md) | **Single authoritative source** for the focused V1 product scope, approved behavior, validation, and implementation boundary |
+| [V1 Decision Status](product/open-questions.md) | Confirms the current V1 decision baseline and identifies engineering topics that need technical design, not new product features |
+| [Future-version decisions](product/future-decisions/README.md) | Deferred product ideas and previously open questions grouped under provisional future-version buckets |
 | [PRODUCT.md](../PRODUCT.md) | Concise Impeccable product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
 | [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
 | [Purchase Spending notes](product/money-management.md) | Supporting notes for spending derived only from inventory Purchase/Add records; not a general money-management specification |
