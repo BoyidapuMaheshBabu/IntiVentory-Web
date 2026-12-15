@@ -7,18 +7,23 @@
 ## Home screen visual reference
 
 - **Reference:** [Home screen design SVG](./home-inventory-screen.svg)
-- **Status:** Updated product-aligned reference draft; final screen design review and implementation are still pending.
+- **Status:** Older illustrative reference draft; not an approved V1 design. The V1 scope was simplified on 2026-12-16; this reference must be reviewed and revised in Penpot before it is used to guide V1 implementation.
 - **Primary target:** Mobile.
 - **Secondary target:** Desktop, adapted from the mobile information hierarchy.
 
 ### Reference information hierarchy
 
-1. Personal inventory overview: product count and low-stock count.
-2. Current-month inventory purchase-spending summary.
-3. Low-stock alert based on the user's per-product thresholds.
-4. Inventory actions: Add product, Add purchase, Consume stock, and View activity.
-5. Recent inventory activity.
-6. Fixed bottom navigation shown in the reference: Home, Inventory, Spending, Activity.
+The existing SVG includes ideas that are not part of the current V1 scope, including low-stock counts/alerts and a dedicated Spending destination. Treat those elements as historical illustration only.
+
+The current V1 screen proposal should focus on:
+
+1. A clear personal inventory overview.
+2. A simple current-month purchase-spending summary.
+3. Four fixed product categories and current stock.
+4. Direct actions for Add product, Add/Purchase stock, and Consume stock.
+5. Recent Purchase/Add and Consume activity.
+
+Final navigation, layout, and visual treatment require a new owner-reviewed Penpot design for V1.
 
 ### Product alignment
 
@@ -28,8 +33,8 @@ The [Web PRD](../product/PRD.md) is authoritative for product behavior.
 - IntiVentory tracks physical household products and replenishable essentials only. Bills, utilities, recharges, rent, subscriptions, and service-only charges are out of scope.
 - The four fixed categories use application-provided SVG icons. Users cannot customize category icons.
 - Individual products are text-based; do not add product emojis, decorative symbols, or user-assigned product icons.
-- The personal inventory starts empty. Common products are suggestions during product creation, not automatic inventory records.
-- Product creation offers **Scan barcode** and **Add product details**. Barcode lookup is optional and must fall back to Add product details.
+- V1 inventory starts empty and products are created through **Add product details**.
+- Curated suggestions, barcode scanning, and external product lookup are deferred and must not appear as V1 dependencies.
 - Spending shown in the reference is derived from inventory Purchase/Add records only. It is not a separate expense-only workflow.
 
 ### Responsive design constraint
@@ -38,7 +43,7 @@ Do not compress a desktop dashboard into a phone layout. Design mobile workflows
 
 ### Scope boundary
 
-This SVG is a visual reference only. It does not approve inventory database schema, stock calculations, transaction rules, final category SVG artwork, product catalogue contents, barcode provider coverage, or the final Spending-page chart design. Any illustrative values are not real user data.
+This SVG is a visual reference only and is not the current V1 design. It does not approve inventory schema, stock calculations, final category artwork, deferred features, or Spending analytics. Any illustrative values are not real user data. Do not implement controls from this reference until the V1 Penpot design is accepted.
 
 ### Implementation status
 
