@@ -116,7 +116,7 @@ These are product directions and acceptance criteria, not evidence that the Spen
 ## 8. Related references
 
 - [Authoritative Web PRD](PRD.md)
-- [Open Product & Technical Questions](open-questions.md)
+- [V1 Decision Status](open-questions.md)
 - [Home inventory screen reference](../design/home-inventory-screen.svg)
 - [Cross-platform product baseline](product-baseline.md)
 - [Concise Web product context](../../PRODUCT.md)
