@@ -1,72 +1,82 @@
-# Test Strategy
+# V1 Test Strategy
 
-**Status:** Planning guidance. No automated test suite is currently configured.
+**Status:** Planning guidance. No automated test suite is currently configured.  
+**Scope:** Verify the first V1 inventory loop only. Do not create V1 tests for deferred features.
 
 ## Tooling
 
-Vitest and Playwright are possible candidates for unit/component and browser end-to-end tests. Their adoption and configuration remain to be decided in the relevant implementation phase.
+Vitest and Playwright are possible candidates for unit/component and browser end-to-end tests. Their adoption and configuration should be proposed during the test-setup phase; no test framework is currently verified as configured.
 
-## Test priorities
+## V1 test priorities
 
 ### 1. Authentication and account isolation
 
-- Sign-up, email-based sign-in, password recovery/update, session persistence, and sign-out.
-- Verify that each authenticated account can access only its own inventory and records.
-- Verify that one account cannot read or modify another account's products, purchases, or consumption records.
-- Verify inventory-specific Row Level Security policies once those tables exist.
+- Sign-up, email sign-in, password recovery/update, session persistence, and sign-out.
+- Verify that each account can access only its own products and activity records.
+- Verify that one account cannot read or modify another account's inventory data.
+- Verify inventory-specific Row Level Security policies once the tables exist.
 
 ### 2. Product and category behavior
 
-- The four Web categories are Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others.
-- Product creation stores a product name and one approved measurement dimension: Mass, Liquid, or generic Units; there is no separate Product Type field.
-- A product remains a single inventory item when it has multiple purchase records.
+- Only the four fixed categories are available.
+- Product creation requires a valid name, category, and supported measurement dimension/unit.
+- There is no Product Type field.
+- Product names respect the 40 user-perceived-character limit and the approved Unicode/case-insensitive, category-scoped uniqueness behavior.
+- Archived products continue reserving their names.
+- New inventory starts empty; V1 does not seed sample products or depend on a suggestion catalogue.
 
-### 3. Add / purchase behavior
+### 3. Measurement and stock behavior
+
+- Mass supports g/kg; Liquid supports ml/L; Count uses whole-number generic Units.
+- Verify equivalent-unit additions and consumption produce the correct combined stock.
+- Reject invalid, missing, negative, or dimensionally incompatible quantities.
+- Verify stock cannot become negative, including under concurrent Add/Consume attempts.
+- Verify failed operations leave both the stock balance and activity history unchanged.
+
+### 4. Purchase/Add behavior
 
 - Quantity and amount are required.
 - Amount ₹0 is valid for a free item.
-- Reject missing required values and negative quantity or amount.
-- Keep each Add operation as a distinct record with its own date/time, quantity, and amount.
-- Verify purchase totals and current stock remain consistent after repeated additions.
+- Negative quantity and amount are rejected.
+- Each Add operation creates a distinct Purchase/Add record with its own quantity, amount, and backend-generated timestamp.
+- Repeated additions increase the existing stock instead of replacing it.
 
-### 4. Consume and stock integrity
+### 5. Consume behavior
 
-- Consumption reduces the current available quantity.
-- Reject consumption greater than the available stock and verify the stock balance remains unchanged.
-- Verify the balance after a sequence of purchases and consumption.
-- Test concurrent operations and atomicity when the database design is defined.
-- Verify new Purchase/Add and Consume records default to today.
-- Verify today and each of the previous six calendar dates are accepted, while a future date and the eighth-oldest calendar date are rejected.
-- Edit eligible Purchase/Add records within the seven-calendar-date window and verify quantity, compatible unit, amount, and transaction date are reflected in stock and spending.
-- Edit eligible Consume records within the seven-calendar-date window and verify quantity, compatible unit, and usage date are reflected in stock.
-- Verify records whose existing transaction date is outside the window are read-only, and changing their date cannot make them editable again.
-- Verify a replacement date outside the allowed window or in the future is rejected.
-- Reject an edit atomically when it would make derived stock negative; verify the original transaction and stock remain unchanged.
-- Verify edits preserve the original transaction ID and immutable creation timestamp.
+- Consumption decreases the available stock.
+- Consuming more than the available quantity is rejected and leaves stock unchanged.
+- Every successful Consume operation creates a distinct activity record with its quantity and backend-generated timestamp.
+- Verify atomicity and consistency when operations are concurrent.
 
-### 5. Product details and history
+### 6. Product details, lifecycle, and spending
 
-- Product details display product identity, category, measurement dimension, current stock, and total purchase spending.
-- Product details show Purchase/Add and Consume records together in one chronological activity history.
-- Each purchase remains independently visible, including its date/time, quantity, and amount; each Consume entry shows its date/time and quantity.
-- Verify transaction deletion succeeds within 30 minutes of original creation and is rejected at or after 30 minutes, independently of the seven-calendar-date window.
-- Verify the backend rejects out-of-window date creation, out-of-window edits, and future dates even when frontend controls are bypassed.
-- Verify date-window boundary behaviour at midnight using the selected product timezone once that rule is finalized.
-- Verify editing a transaction does not reset or extend its original deletion window.
-- Verify backend deletion enforcement even when a request bypasses frontend controls.
+- Product details show product identity, category, measurement, current stock, and total purchase spending.
+- Purchase/Add and Consume records appear together in chronological order.
+- Archive removes a product from the active list without losing identity, stock, or history.
+- Restore reactivates the same product with its stock and history intact.
+- Permanent deletion is rejected when any Purchase/Add or Consume history exists.
+- Home spending includes Purchase/Add amounts for the current calendar month only.
+- A ₹0 purchase changes stock but contributes zero spending.
+- Verify month-boundary behavior using the timezone and timestamp approach selected during technical design.
 
-### 6. Spending calculations
+### 7. Basic experience states
 
-- The Home summary uses the current calendar month from its first day through the current date.
-- Include amounts from purchase/Add records in the correct date period.
-- A ₹0 purchase changes stock but adds no monetary spending.
-- Verify date boundaries, timestamp/timezone behavior, rounding, and empty states after those rules are confirmed.
+- Show clear loading, empty, validation, success, and recoverable error states for the V1 workflows.
+- A failed network/database operation must not leave the UI displaying an unconfirmed stock change.
+- Ensure the core product workflows remain usable without camera access or external product APIs.
 
-## Conventions to decide during test setup
+## Explicitly outside V1 test scope
 
-- Test file naming: `*.test.ts` or `*.test.tsx`.
-- Colocation versus a dedicated test directory.
-- CI integration and merge-blocking checks.
-- Coverage expectations.
+Do not implement or write acceptance tests for these features as part of the first release:
 
-Do not write tests for unapproved product behavior as though it were a requirement. Use the [Web PRD](../product/PRD.md) as the source of truth, and extend this strategy when the owner confirms additional rules.
+- Curated product suggestions.
+- Barcode scanning or external product-data lookup.
+- Low-stock threshold configuration or browser/device notifications.
+- Transaction editing, transaction deletion, or backdated transaction entry.
+- Dedicated Spending analytics, custom date ranges, charts, or product rankings.
+
+These items are tracked in [Future-version decisions](../product/future-decisions/README.md). Promote them into the PRD and this strategy only after owner approval.
+
+## Test setup conventions
+
+Decide test file naming, colocation, CI integration, merge-blocking checks, and coverage expectations during the relevant implementation phase. Do not claim tests have passed unless they have actually been run.
