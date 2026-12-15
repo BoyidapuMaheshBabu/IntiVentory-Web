@@ -2,10 +2,10 @@
 
 **Application:** IntiVentory Web  
 **Area:** Spending derived from inventory purchases  
-**Status:** Supporting notes; the [Web PRD](PRD.md) remains authoritative.  
-**Last updated:** 2026-12-09
+**Status:** Future-version concept only; not part of the initial V1 release. The [Web PRD](PRD.md) remains authoritative.  
+**Last reviewed:** 2026-12-16
 
-> This document describes the purchase-spending view inside an inventory application. It does not define a general money-management product and must not introduce separate bill, utility, recharge, rent, subscription, income, budget, or service-only expense workflows.
+> **V1 boundary:** The first release includes only a simple current-calendar-month purchase-spending total on Home. Everything in this document about a dedicated Spending page, custom date ranges, charts, distributions, rankings, and additional filters is a future-version proposal, not an approved V1 requirement. It does not define a general money-management product and must not introduce bill, utility, recharge, rent, subscription, income, budget, or service-only expense workflows.
 
 ## 1. Purpose
 
@@ -17,7 +17,7 @@ All spending shown here must come from the application's inventory Purchase/Add 
 
 The spending view is secondary to the core inventory workflows. It helps the user understand purchase costs without changing IntiVentory into a general-purpose finance application.
 
-## 2. Spending dashboard direction
+## 2. Future Spending dashboard concept
 
 The dedicated navigation label should be **Spending**, not a broad "Money Management" label.
 
@@ -101,11 +101,11 @@ The final card layout and navigation treatment remain subject to design review.
 
 Income, budgets, bills, utilities, recharges, rent, subscriptions, and service-only expenses are outside this feature and must not be added to its open questions.
 
-## 7. Acceptance direction
+## 7. Future-version acceptance direction
 
-A future implementation may be evaluated against these behaviors:
+A later-version implementation may be evaluated against these behaviors:
 - The Home view shows current-calendar-month spending from actual inventory Purchase/Add records.
-- The Spending page, if included in V1, identifies the selected reporting period and total inventory purchase spending.
+- The Spending page, if later approved, identifies the selected reporting period and total inventory purchase spending.
 - Every visualization on the Spending page uses the same selected date range.
 - Charts and product insights use only the authenticated user's inventory purchase records.
 - Empty, loading, and error states are clear.
