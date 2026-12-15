@@ -73,14 +73,20 @@ Both applications share the IntiVentory product identity, but they have separate
 
 ## Product Direction
 
-The Web MVP is a personal inventory of physical household products, with purchase-spending visibility derived only from those products. Bills, utilities, recharges, rent, subscriptions, service-only charges, and long-term household assets are outside scope. Each email-authenticated account owns one independent inventory. Its four fixed categories are:
+IntiVentory Web V1 is a personal inventory for physical household products, with a simple purchase-spending summary. Each email-authenticated account owns one private inventory.
+
+V1 has four fixed categories:
 
 1. **Food & Kitchen**
 2. **Home Care & Cleaning**
 3. **Personal Care & Cosmetics**
-4. **Others** — physical household products and replenishable essentials that do not fit the first three categories.
+4. **Others** — physical household products that do not fit the first three categories.
 
-The core product behaviour is documented in the [authoritative Web PRD](docs/product/PRD.md): text-based product records, curated product suggestions (never automatic inventory population), barcode scanning with optional external product lookup, Add product details for custom products, separate Add/Purchase records, Consume operations, combined current stock, three measurement dimensions (Mass, Liquid, Count), fixed SVG icons for the four categories only, chronological product activity, and purchase spending derived only from inventory Purchase/Add records. These are requirements, not a claim that the workflows are already implemented.
+The first release focuses on direct product creation, current stock, Purchase/Add, Consume, product activity history, archive/restore, and a current-calendar-month purchase-spending total on Home. Product creation does not require a barcode, external catalogue, or starter suggestions.
+
+Barcode lookup, curated suggestions, low-stock alerts, advanced transaction correction, and detailed Spending analytics are deferred to possible future versions. See the [V1 PRD](docs/product/PRD.md) and [future-version decisions](docs/product/future-decisions/README.md). These documents describe requirements and scope; they do not claim that inventory workflows are already implemented.
+
+The product is not a general finance or bill-management application. Bills, utilities, recharges, rent, subscriptions, service-only charges, long-term household assets, income, and budgets are outside scope.
 
 ### Product Principles
 
@@ -123,7 +129,7 @@ The migration is present in the repository. Apply and verify migrations in the i
 
 ## Development Status
 
-The following reflects the web repository's implementation boundary as of **6 December 2026**.
+The following reflects the web repository's implementation boundary as reviewed on **16 December 2026**.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -396,7 +402,9 @@ Do not treat a successful frontend build as proof that Supabase authentication, 
 
 | Document | Description |
 |---|---|
-| [Web PRD](docs/product/PRD.md) | Authoritative product requirements, workflows, validation rules, and open decisions |
+| [Web PRD](docs/product/PRD.md) | Authoritative V1 product scope, workflows, validation rules, and implementation boundary |
+| [V1 Decision Status](docs/product/open-questions.md) | Confirms that no unresolved product-owner decision blocks the initial V1 plan |
+| [Future-version decisions](docs/product/future-decisions/README.md) | Deferred product and technical candidates grouped by possible future version |
 | [PRODUCT.md](PRODUCT.md) | Concise Impeccable context derived from the Web PRD, plus platform and brand constraints |
 | [Cross-Platform Product Baseline](docs/product/product-baseline.md) | Dated overview of Android and Web, verified status, constraints, open questions, and GitHub workflow |
 | [Documentation Index](docs/README.md) | Structure and conventions for web technical documentation |
