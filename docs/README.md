@@ -49,7 +49,7 @@ docs/
 | [Future-version decisions](product/future-decisions/README.md) | Deferred product ideas and previously open questions grouped under provisional future-version buckets |
 | [PRODUCT.md](../PRODUCT.md) | Concise Impeccable product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
 | [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
-| [Purchase Spending notes](product/money-management.md) | Supporting notes for spending derived only from inventory Purchase/Add records; not a general money-management specification |
+| [Purchase Spending notes](product/money-management.md) | Future-version concept for detailed spending analytics; current V1 includes only the Home monthly total |
 | [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
 | [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the accepted but unimplemented barcode-scanning and external product-lookup direction |
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
