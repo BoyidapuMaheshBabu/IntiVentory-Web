@@ -18,7 +18,9 @@ docs/
 │   ├── product-baseline.md
 │   └── money-management.md
 ├── development/
-│   └── working-approach.md
+│   ├── working-approach.md
+│   └── prompts/
+│       └── v1-product-and-architecture-review.md
 ├── architecture/
 │   └── system-design.md
 ├── design/
@@ -55,6 +57,7 @@ docs/
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
 | [Frontend design & polish checklist](design/frontend-polish-checklist.md) | 17-point visual and frontend quality review checklist |
 | [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
+| [V1 product and architecture review prompt](development/prompts/v1-product-and-architecture-review.md) | Read-only DeepSeek/OpenCode prompt for product validation, stack review, readiness verdict, and phased V1 planning |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
 
 ## Shared Product Identity
