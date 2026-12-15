@@ -12,59 +12,46 @@ IntiVentory manages physical household inventory items only. Purchase spending i
 
 The frontend currently uses the Supabase JavaScript client for authentication. No inventory, purchase, consumption, spending, barcode-scanning, or external product-lookup workflow is implemented.
 
-## Future inventory operations
+## V1 inventory operations
 
-The following workflows require technical design:
-- Product creation and retrieval within the user's single personal inventory.
-- Product selection from the curated suggestions catalogue or creation through Add product details.
-- Add operations that retain separate purchase records.
-- Consume operations that reduce available stock and reject insufficient-stock requests.
-- Product-level current-stock and purchase-history views.
-- Home current-month purchase-spending summary and any accepted Spending-page analysis.
-- Inventory-specific Row Level Security (RLS), ownership checks, and atomic stock operations.
+The initial V1 implementation is limited to these workflows:
 
-These are workflow areas, not approved custom endpoint paths, HTTP methods, database tables, or payload definitions.
+- Create a product from user-entered details.
+- Retrieve and display the authenticated user's products.
+- Add stock with a separate Purchase/Add activity record.
+- Consume stock with an insufficient-stock guard.
+- Display current stock and combined product activity.
+- Archive and restore products while preserving their history.
+- Calculate the Home current-calendar-month purchase-spending summary.
 
-## Barcode scanning and external product lookup
+These are product workflows, not approved custom endpoint paths, HTTP methods, database tables, or payload definitions. Propose the simplest Supabase/PostgreSQL implementation for technical review before migrations or API contracts are created.
 
-**Accepted integration direction; not implemented.**
+## Deferred integration — barcode scanning and external product lookup
 
-### Browser barcode decoding
+Barcode scanning and product-data lookup are explicitly outside the initial V1 scope. Do not install scanner packages, request camera permissions, call an external catalogue, add barcode fields, or create a lookup integration during V1.
 
-- Use a browser-compatible local decoder such as [ZXing for JavaScript — browser layer](https://github.com/zxing-js/browser) (the @zxing/browser package) to read supported barcodes from the device camera.
-- Barcode decoding happens on the user's device. Decoding a barcode does not itself require an external product-data API request.
-- Request camera access only after the user chooses **Scan barcode**. Explain permission denial and provide the Add product details fallback.
-- Verify the barcode formats supported by the selected decoder and test real packaging/device combinations before claiming scanner coverage.
+The previous technical direction is preserved for possible later evaluation:
 
-### Product-data lookup
+- Browser-side barcode decoding was considered using ZXing.
+- External product-data lookup was considered through the Open Food Facts ecosystem's universal barcode lookup.
+- Returned information would be treated as untrusted suggestions and reviewed by the user before saving.
+- Custom product creation must remain independent of any scanner or external service.
 
-- The selected provider direction is the Open Food Facts product-data ecosystem's universal product lookup, using API v3 and product_type=all.
-- Official endpoint reference: [Get Product Data](https://openfoodfacts.github.io/documentation/docs/Product-Opener/v3/products/get-api-v3-product-code/).
-- Official cross-database scanning guide: [Scanning cosmetics, pet food and other products](https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/scanning-cosmetics-pet-food-and-other-products/).
-- The universal lookup can route a barcode to the relevant Open Food Facts, Open Beauty Facts, Open Pet Food Facts, or Open Products Facts database when an entry exists. Open Products Facts is described by its maintainers as experimental; coverage of household-cleaning products and products commonly sold in India must be verified rather than assumed.
-- Identify requests using the provider's documented User-Agent format. Evaluate a server-side request proxy, such as a Supabase Edge Function, if needed to set the required identification header and centralize rate-limit/error handling. Verify the project's current free-tier quotas before relying on server-side execution.
-- Check the provider's current terms, rate limits, attribution and data-licence requirements at implementation time. A small free quota is acceptable for the integration objective; do not assume unlimited requests or a production SLA.
+These are not implementation instructions or commitments. Any future proposal must verify browser/device support, Indian household-product coverage, provider terms, attribution, rate limits, quotas, and current API behavior. Track the feature in [Future-version decisions — V2](../product/future-decisions/v2.md).
 
-### Data safety and fallback
-
-- Treat returned product information as untrusted suggestions. Validate the response shape and let the user review and correct the product name/category before saving.
-- Do not use API data to create stock, a purchase, purchase amount, or user-specific low-stock threshold.
-- Do not assume every barcode exists in the provider databases.
-- If scanning fails, no match is found, the API is unavailable, or a request is rate-limited, allow the user to continue through **Add product details**.
-- Avoid duplicate products when a scanned barcode already maps to an existing product in that user's inventory; the exact matching and user prompt remain to be designed.
-- Do not make barcode lookup a dependency for normal product creation or inventory use.
-
-## Open technical decisions
+## V1 technical design topics
 
 - Product, purchase, and consumption data schema.
-- How current stock is calculated and protected against concurrent updates.
-- Atomicity and validation for Add and Consume operations.
+- Current-stock representation and safe supported-unit conversion.
+- Exact quantity precision and display rounding.
+- Exact INR representation and safe total calculations.
+- Server-generated transaction timestamps and current-month reporting boundaries.
+- Atomic Add/Consume operations that cannot lose records or create negative stock.
 - User-owned data isolation and inventory-specific RLS policies.
-- Barcode field storage, uniqueness scope, and duplicate-match UX.
-- Camera permission handling, supported formats, and browser compatibility.
-- Product-data response fields to map into the current product form.
-- Provider quotas/terms and server-side request design at implementation time.
-- Input-validation approach and error conventions.
+- Category-scoped product-name uniqueness and verified Unicode comparison behavior.
+- Input validation and consistent error handling.
+
+These are V1 technical design tasks. The reviewer should explain a practical, minimal recommendation and identify what must be validated before migrations. They are not reasons to expand the product scope or ask the owner to design database internals.
 
 Do not design household, household-member, role, shared-inventory, or general-finance resources. The PRD defines one personal inventory per authenticated account.
 
