@@ -3,13 +3,15 @@
 **Product:** IntiVentory Web  
 **Document:** Product Requirements Document (PRD)  
 **Owner:** Mahesh  
-**Baseline updated:** 2026-12-09  
-**Status:** Owner-described product baseline; Web-specific interaction and technical details remain subject to review  
+**V1 scope baseline updated:** 2026-12-16  
+**Status:** Owner-directed V1 scope baseline; technical design and phase planning remain subject to review  
 **Authority:** This is the single authoritative product-requirements document for IntiVentory Web.
 
-> This PRD records the product purpose and behaviour explained by the product owner. It does not claim that the described inventory workflows are already implemented in the Web application. Items marked **Open** must not be silently decided by an implementation agent.
+> This PRD records the owner-approved V1 scope and product behavior. It does not claim that inventory workflows are already implemented. Features explicitly deferred to later versions are not V1 requirements and must not enter the first implementation plan.
 
 ---
+
+**V1 scope rule (2026-12-16):** Establish the smallest reliable household-inventory release first. Build the core product, stock, history, and simple purchase-spending workflows. Barcode lookup, curated suggestions, low-stock alerts, advanced transaction correction, and detailed spending analytics are deferred. Their previous descriptions are preserved in [Future-version decisions](future-decisions/README.md); they are not blockers for V1.
 
 ## 1. Product overview
 
@@ -24,23 +26,24 @@ IntiVentory brings those records into one simple application. Inventory tracking
 
 The native Android application already implements the original inventory behaviour. Android is a product-behaviour reference for the Web edition, but the Web experience may adapt interactions where that makes the application easier to use. Such adaptations must preserve the approved product behaviour and be reviewed before implementation.
 
-## 2. Product goals
+## 2. V1 product goals
 
-The Web MVP should enable a user to:
+The first Web release should solve the central household-inventory problem with a small, dependable feature set.
 
-- Maintain one personal inventory of physical household products.
-- Organize products using the four fixed categories and recognize them through consistent, application-provided SVG category icons.
-- Add a product by scanning its barcode or choosing **Add product details**.
-- Select common products from a curated suggestion catalogue or create a custom product; the user's inventory starts empty and is never bulk-populated with starter products.
-- Create products with a name and one of three quantity measurement dimensions—Mass, Liquid, or Count—within the selected category.
-- Record each stock purchase separately, including its quantity, amount paid, and date/time.
-- Record consumption of an existing product.
-- See the combined current stock for each product.
-- Use a Stock alert control that is ON by default for new products; configure a user-defined threshold during creation and edit it later. The control is available in both product creation and edit forms.
-- See an individual product's total purchase spending and a combined chronological activity history containing both purchases/additions and consumption.
-- See the current month's purchase spending from the first day of the month through the current date.
+V1 enables a user to:
 
-The experience should be simple to understand and convenient to use. It should not require the user to maintain separate paper or spreadsheet records.
+- Maintain one private inventory of physical household products.
+- Organize products using the four fixed categories.
+- Create a product by entering its name, category, and one supported measurement dimension/unit.
+- See each product's current available stock.
+- Record a purchase or stock addition as a separate activity, including quantity and amount paid.
+- Record product consumption and reduce available stock.
+- Prevent stock from becoming negative.
+- Open product details and review Purchase/Add and Consume activity together in chronological order.
+- Archive and restore products without losing stock or transaction history.
+- See a simple current-calendar-month purchase-spending total on Home.
+
+V1 prioritizes understandable workflows, correct stock records, and private user data. It does not include barcode scanning, an external product catalogue, curated starter suggestions, low-stock alert configuration, advanced transaction correction, or a dedicated analytics-heavy Spending page. See [Future-version decisions](future-decisions/README.md) for deferred candidates.
 
 ## 3. Account and inventory ownership
 
@@ -97,20 +100,21 @@ In the Android reference behaviour, the user opens a category and uses a small *
 
 The Web edition must provide a clear way to add a product from its category context. Whether the exact Android placement is retained on Web is a design decision.
 
-### 5.2 Product entry methods and starter suggestions
+### 5.2 V1 product entry
 
-The Add Product experience provides two clearly named paths:
+V1 uses one straightforward product-creation path: **Add product details**.
 
-1. **Scan barcode** — Use the device camera to read a supported product barcode. After a successful scan, the application may request matching product information from the external product-data service described in [API and Integration Notes](../api/contracts.md). Any returned name or other supported details are suggestions only. The user reviews and confirms the information before creating the product. A scan or lookup never records stock, a purchase, or a purchase amount.
-2. **Add product details** — Let the user provide the product information without relying on a barcode. This is the user-facing label; do not label the action “Manual typing” or “Manual entry.”
+- The user enters the product name, selects one of the four fixed categories, and chooses the product's measurement dimension and supported entry unit.
+- Creating a product creates the inventory item only. It does not add stock or create a purchase record; the user records stock separately through Add/Purchase.
+- A new user's inventory starts empty. V1 does not automatically create sample products.
 
-The **Add product details** path also presents a curated, category-appropriate list of common product suggestions. The user may select a suggestion and confirm its product information, or enter a custom product name. Selecting a suggestion creates only the one product the user chose; it does not add stock or a purchase.
+The following product-entry enhancements are deferred and are not part of V1:
 
-**Empty-inventory rule:** Every new user's personal inventory starts empty. The suggestion catalogue is available during product creation, but the application must not automatically insert all suggested products into the user's inventory.
+- Curated common-product suggestions.
+- Camera-based barcode scanning.
+- External product-data lookup and automatic field suggestions.
 
-**Fallback rule:** If the camera cannot read the barcode, the product is not found, the external service is unavailable, or a request is rate-limited, the user can continue through **Add product details**. Barcode lookup must never be required to create or manage inventory products.
-
-**Catalogue and icon rule:** Suggestions are text-based product names grouped under the four fixed categories. Do not attach emojis or decorative symbols to individual product suggestions or product records. The fixed SVG icons belong to categories only.
+The product-entry form must remain usable without a camera, external service, catalogue, or paid API.
 
 ### 5.3 Product information
 
@@ -121,7 +125,6 @@ The user creates a product by entering:
   - **Mass:** grams (g) or kilograms (kg).
   - **Liquid:** millilitres (ml) or litres (L).
   - **Count / Units:** a whole-number count of individual items. All countable products use the same generic **Units** measurement, regardless of what the item is (for example, 2 shampoo bottles, 3 soap bars, or 1 packet are recorded as 2, 3, or 1 Units). Do not introduce separate measurement labels such as bottles, bars, or packets in Version 1.
-- A **Stock alert** control, ON by default for a newly created product. When enabled, the form presents a user-defined low-stock threshold control for that product, using its same measurement dimension and supported unit. The user can switch the alert OFF. The threshold can be changed later in the product-edit form. The application does not assign a universal numeric threshold value (see Section 6.1).
 
 The product is created separately from a stock purchase. Creating a product establishes the item in the inventory; the user then uses the Add operation to record stock being purchased or added.
 
@@ -145,7 +148,7 @@ The user wants this focused three-dimension scope for the initial version; do no
 
 **Version 1 count boundary:** Use the generic label **Units** for every countable product. Users enter whole-number quantities; do not provide item-specific count labels (such as bottles, bars, or packets). Descriptive count labels are deferred as a possible later-version enhancement and are not part of Version 1.
 
-**Still open:** Internal/base-unit representation, decimal precision, rounding, and how quantities should be formatted for display. These are technical/detail decisions and must not be silently assumed.
+**V1 engineering note:** Internal quantity representation, decimal precision, rounding, display formatting, and exact INR storage are technical design tasks. The implementation agent must compare simple, safe options and document the recommended choice before creating inventory migrations. Do not use imprecise arithmetic for stock or money. These are not additional product features or reasons to expand V1.
 
 ## 6. Product list and current stock
 
@@ -157,25 +160,17 @@ A product represents one inventory item. Repeated purchases of the same product 
 
 The current stock is the combined result of stock additions and consumption records. The exact database representation and calculation strategy are technical design decisions, but the displayed balance must remain consistent with the recorded operations.
 
-### 6.1 User-defined low-stock threshold
+### 6.1 Low-stock alerts — deferred
 
-Low-stock thresholds are configurable by the user **per product**.
+Low-stock alert configuration is not included in the initial V1 release.
 
-- The user chooses the minimum quantity they want to maintain for each product; do not impose one fixed threshold across all products or users.
-- Different households and usage patterns vary, so the application must not infer a threshold from household size or apply an automatic universal value.
-- The threshold must use the same measurement dimension as its product: Mass, Liquid, or Count. It must not mix incompatible dimensions.
-- The Stock alert control is visible in both product creation and product edit forms. For a newly created product, it is ON by default. On edit, show the product's saved enabled/disabled state and saved threshold rather than resetting it.
-- When Stock alert is ON, show a threshold quantity control below the switch. Provide both a range/slider interaction and direct numeric entry so the user can choose a quantity and enter a precise value. The slider's range must adapt to the product's measurement unit and sensible quantity scale; do not impose one universal fixed range.
-- The user can switch Stock alert OFF. When OFF, threshold-based low-stock alerting is disabled for that product.
-- Do not prefill a universal threshold or infer one from household size; the user chooses the quantity that makes sense for their household and usage.
-- A product is in the low-stock state when its current available stock is **less than or equal to** its user-defined threshold.
-- The threshold input must use the measurement dimension and supported units of the product:
-  - **Mass:** g or kg.
-  - **Liquid:** ml or L.
-  - **Count:** generic Units, using whole-number quantities only.
-- Do not show or accept an incompatible measurement unit for the selected product. The user-entered threshold represents a quantity of that product, not a separate free-form measurement type.
+V1 does not require:
+- A per-product threshold setting.
+- A default-on alert control or threshold slider.
+- A low-stock or out-of-stock notification system.
+- Browser, operating-system, email, or push notifications.
 
-The Stock alert control and its default state are decided: it is ON by default for new products and is available in product creation and edit forms. The threshold quantity control appears below the switch when enabled and offers both a range/slider and direct numeric entry. The slider range must adapt to the selected unit/quantity scale; no universal numeric threshold is prefilled. Still open are whether the threshold may be skipped before saving, whether alerts are in-app only or also browser/device notifications, how a newly created zero-stock product is classified, and the final visual treatment/layout. The low-stock boundary is current stock less than or equal to the configured threshold.
+The previously discussed per-product threshold behavior and its unanswered questions are preserved in [Future-version decisions — V1.1](future-decisions/v1.1.md). Do not add alert fields, controls, notifications, or alert-specific database complexity to the V1 implementation unless the owner explicitly brings the feature back into scope.
 
 ### 6.2 Product archive, restore, and permanent deletion
 
@@ -220,7 +215,7 @@ Each purchase record must retain its own:
 - Quantity added.
 - Amount spent.
 
-The date, time, and quantity of each purchase must remain available in that product's activity history. New Purchase/Add and Consume records use today's date by default; users may choose today or one of the previous six calendar dates. Future dates are not allowed. The timezone used to determine calendar-date boundaries remains a technical decision to settle before implementation.
+The date, time, and quantity of each purchase must remain available in that product's activity history. In V1, the backend assigns the transaction timestamp when the operation is successfully saved. Users cannot backdate a transaction or select a future date in the initial release. Use one consistent timestamp and calendar-period interpretation for activity display and the Home monthly summary.
 
 ### 7.2 Consume — record stock usage
 
@@ -232,7 +227,7 @@ Example:
 - Quantity consumed: 3 kg.
 - Remaining stock: 2 kg.
 
-The visible product card must reflect the updated current stock.
+The visible product card must reflect the updated current stock. The backend assigns the transaction timestamp when the Consume operation is successfully saved; V1 does not provide a backdated transaction-date picker.
 
 ### 7.3 Insufficient-stock protection
 
@@ -248,50 +243,21 @@ The stock balance must never become negative as a result of an accepted Consume 
 
 **Open:** Additional Consume-form validation and concurrency handling must be defined during detailed workflow and architecture design.
 
-### 7.4 Transaction editing and deletion
+### 7.4 Transaction correction — deferred
 
-Version 1 follows the Android core transaction behaviour while applying a Web-specific **7-day transaction-date window**. The backend must enforce these rules.
+V1 records Purchase/Add and Consume activities as append-only history. The initial release does not provide transaction edit, transaction delete, or backdated-entry workflows.
 
-**Date entry**
-- Every new Purchase/Add and Consume record defaults to today's date.
-- A user may select today or one of the previous six calendar dates (seven calendar dates in total, including today).
-- Future transaction dates must be rejected.
-- The same date window applies to Purchase/Add and Consume records.
-- The timezone used to determine the current calendar date and the window boundary must be explicitly decided during technical design; the frontend and backend must use the same rule.
+This is an intentional scope simplification. It avoids introducing multiple date windows, correction eligibility rules, and recalculation flows before the basic inventory loop is established. Keep transaction identifiers and original creation timestamps stable so a future correction workflow can be designed without losing traceability.
 
-**Editing**
-- A saved Purchase/Add or Consume transaction can be edited only while its existing transaction date remains within the same seven-calendar-date window.
-- Once a transaction's existing date falls outside that window, the record becomes read-only in Version 1. This restriction applies to every editable field, not only its date.
-- A user cannot make an out-of-window record editable again by changing its date to a recent date.
-- For an eligible Purchase/Add record, the editable fields are quantity, compatible measurement unit, amount paid, and transaction date.
-- For an eligible Consume record, the editable fields are quantity, compatible measurement unit, and usage date.
-- The replacement transaction date must also remain within the allowed window and cannot be in the future.
-- Editing preserves the transaction's identity and original creation timestamp. The original creation timestamp is immutable.
-- Editing a transaction does not restart or extend its deletion window.
-- The system must recompute affected stock and spending results from the updated transaction.
-- If an edit would cause derived stock to become negative, reject the entire edit atomically. No part of the edit may be saved.
+The previously documented seven-calendar-date edit/backdating policy and 30-minute transaction-deletion window are deferred for reconsideration in [Future-version decisions — V1.1](future-decisions/v1.1.md). They are not current V1 acceptance criteria.
 
-**Deletion**
-- A transaction can be deleted only during the first **30 minutes after its original creation**.
-- Show the transaction's Delete option only during that 30-minute window. Once the window expires, hide the Delete option from the UI.
-- At or after 30 minutes, deletion must be rejected even if a stale screen or direct request still attempts it.
-- The 30-minute limit is measured from the immutable original creation timestamp, not from the purchase/usage date or the last edit.
-- Editing a transaction never resets the deletion window.
-- The 30-minute deletion rule remains separate from the seven-day transaction-date/editing window.
-- A successful deletion removes the transaction and recalculates affected stock and spending totals.
-
-**Backend enforcement**
-- The backend must enforce the date-entry window, editing eligibility, and deletion rules, plus the product permanent-deletion eligibility rule in Section 6.2. Frontend controls may communicate whether an action is available, but hiding or disabling a control is not the enforcement or integrity boundary.
-- The backend must reject out-of-window dates, edits to out-of-window records, future-dated records, and expired deletion requests even if a client bypasses the UI or sends a direct request.
-- Updates and deletions that affect stock or spending must execute atomically so validation failures cannot leave partially updated records or derived totals.
+The backend must still make every accepted Add/Consume operation atomic and protect the stock balance. Deferring user-facing correction actions does not permit partial writes, lost transactions, or negative stock.
 
 ## 8. Product details and combined activity history
 
 ### 8.1 Android reference interaction
 
-In the Android application, the user long-presses a product name/card to open the details view for that specific product.
-
-A Web implementation should make product details and history easy to discover and use on touch and desktop devices. It does not have to copy a mobile long-press gesture if a different Web interaction is clearer.
+In V1, selecting or tapping a product row/card opens that product's details view. Use a familiar, discoverable interaction on both touch and desktop devices; do not require long-press.
 
 ### 8.2 Product details information
 
@@ -342,30 +308,29 @@ Example: if today is December 5, the dashboard reports spending from December 1 
 
 This total represents the purchase amounts recorded through Add operations during that period. A free purchase recorded as ₹0 contributes no monetary spending, while its quantity still contributes to stock.
 
-This is the existing Android behaviour and the current product reference for Web. The exact Web dashboard layout and whether any additional period controls are needed remain to be evaluated.
+V1 keeps this summary simple: one current-calendar-month total on Home, derived only from Purchase/Add records. A separate Spending page, custom date ranges, charts, category distributions, and product rankings are deferred.
 
-## 10. Core product behaviour summary
+## 10. V1 core product behaviour summary
 
-| User action | Required product result |
+| User action | V1 result |
 |---|---|
-| Open a category | Show products belonging to that category |
-| Add Product | Create a product with a name unique within its selected category and one of the three measurement dimensions; show Stock alert ON by default and present the threshold quantity control while enabled |
-| Add stock | Increase the existing available stock by the entered quantity and record a distinct purchase/addition |
-| Add a free item | Accept the purchase with amount ₹0 |
-| Add invalid values | Reject missing required values and negative quantity/amount |
-| View a product card | Show the product's current available stock |
-| Archive / Hide a product | Remove it from the active category list while preserving stock and all transaction history |
-| Restore a product | Return an archived product to the active inventory with its stock and history intact |
-| Permanently delete a product | Offer permanent deletion only when the product has zero Purchase/Add and zero Consume records; otherwise keep Archive / Hide available |
+| Open a category | Show products belonging to that fixed category |
+| Add product details | Create a product with a name, category, and one supported measurement dimension/unit |
+| View a product | Show its current available stock |
+| Add/Purchase stock | Increase existing stock and create a separate purchase record with quantity, amount, and server-generated timestamp |
+| Record a free purchase | Accept an amount of ₹0 |
+| Enter invalid values | Reject missing required values and negative quantity/amount |
+| Consume stock | Decrease available stock and create a separate Consume record |
+| Consume more than available | Reject the operation, keep stock unchanged, and show a clear insufficient-stock message |
+| Open product details | Show product identity, category, measurement, current stock, total purchase spending, and combined chronological activity |
+| Archive a product | Remove it from the active list while preserving product identity, stock, and history |
+| Restore a product | Return the original product, stock, and history to the active inventory |
+| Permanently delete a product | Allow only when it has no Purchase/Add or Consume history |
+| View Home spending | Show one current-calendar-month total derived from Purchase/Add records |
 
-| Consume stock | Decrease the available stock by the consumed quantity |
-| Enter a transaction date | Default to today; allow today or the previous six calendar dates; reject future dates |
-| Edit a transaction | Allow editing only while the existing transaction date is within the seven-calendar-date window; preserve the original creation timestamp |
-| Delete a transaction | Show the Delete option only during the first 30 minutes after original creation; hide it after expiry and enforce the limit on the backend |
-| Consume more than available | Reject the operation and show a red insufficient-stock alert |
-| Open product details | Show product identity, category and measurement dimension, current stock, total spending, and a combined chronological history of Purchase/Add and Consume activity |
-| Review repeated purchases | Keep each purchase date/time, quantity, and amount as a separate record |
-| View Home spending | Show current calendar-month purchase spending through the current date |
+V1 transaction records use backend-generated timestamps. They are not editable, deletable, or backdatable through the initial release.
+
+Basic loading, empty, validation, success, and error states are required for the core workflows. Their exact visual styling is handled during the relevant design phase.
 
 ## 11. Product scope boundaries
 
@@ -382,21 +347,18 @@ The following are outside this MVP:
 - Income tracking, budgets, bill management, or a broad personal-finance suite.
 - A separate expense-only workflow that has no corresponding physical inventory item.
 
-## 12. Open product decisions
+## 12. V1 decision status and deferred scope
 
-These questions remain open. Kilo Code and other contributors must not invent answers during implementation. See the [Open Product & Technical Questions register](open-questions.md) for the consolidated question list, Android-to-Web parity checks, and technical topics. The PRD remains authoritative for approved behaviour.
+The owner has set the initial V1 direction on **2026-12-16**: keep the first release focused on the core inventory loop and do not make optional or complex future features prerequisites for starting V1 planning.
 
-| Area | Decision still required |
-|---|---|
-| Measurement precision and display | What decimal precision, rounding, and quantity-formatting rules should be used? |
-| Transaction date/timezone | Which timezone determines the seven-calendar-date window and transaction date boundaries? How is transaction time captured and displayed? |
-| Product details on Web | Which accessible click/tap interaction replaces Android long-press? |
-| Low-stock alert UX | Must the threshold be entered or may it be skipped during product creation? How should low-stock state be shown or delivered, and how should a newly created zero-stock product be classified? |
-| Starter suggestion catalogue | Which exact common products and regionally appropriate names should appear under each category? |
-| Spending summary | Confirm the Web display, currency formatting, precision, and rounding rules. |
-| Web spending view | Which additional purchase-spending visualizations or date-range controls, if any, belong in V1? |
-| Barcode lookup | Which returned product fields should be prefilled, how should an already-existing product be handled, and which barcode formats need explicit verification? |
-| Empty/loading/error states | Exact presentation and recovery behaviour for the inventory and dashboard views. |
+There are no unresolved product-owner questions that block preparing the V1 technical plan.
+
+- The approved V1 behaviors are defined in Sections 1–11 of this PRD.
+- Product and UX enhancements that are not needed for the first release are recorded in [Future-version decisions](future-decisions/README.md), grouped by a provisional target version.
+- Engineering details such as quantity representation, exact INR storage, timestamp handling, Unicode uniqueness enforcement, database transactions, and RLS must be evaluated during technical design. The agent should present a small, evidence-based recommendation for review before schema or behavior-changing implementation. Do not turn these into additional product features.
+- If a technical recommendation would change the user's visible behavior or any owner-approved requirement, stop and ask the owner before implementation.
+
+The future-version register is a parking area, not a commitment or delivery roadmap. A deferred item only becomes a requirement when the owner explicitly promotes it into the PRD.
 
 ## 13. Android reference versus Web implementation
 
@@ -415,24 +377,25 @@ The Android app currently has three categories. The Web MVP's four-category defi
 
 ## 14. Product status and implementation boundary
 
-This PRD records product behaviour; it is not an implementation report.
-
-At the time this baseline was recorded:
+This PRD records the intended V1 behavior; it is not an implementation report.
 
 | Area | Web status |
 |---|---|
+| React + TypeScript + Vite application | Existing implementation |
 | Email-based authentication foundation | Existing implementation |
-| One account / one personal inventory requirement | Defined product requirement; inventory model not implemented |
-| Four product categories | Defined product requirement; Web inventory feature not implemented |
-| Product creation | Behaviour defined at product level; Web workflow not implemented |
-| Add and Consume operations | Behaviour defined; Web workflows not implemented |
-| Current-stock display | Behaviour defined; Web feature not implemented |
-| Per-product Stock alert | Creation/edit control specified; ON by default for new products, with adaptive range/slider plus direct numeric threshold entry when enabled. Runtime UI and behavior not implemented |
-| Product activity history (purchases and consumption) | Behaviour defined; Web feature not implemented |
-| Current-month inventory purchase-spending summary | Android reference behaviour recorded; Web dashboard not implemented |
-| Product suggestion catalogue | Direction defined; curated suggestion data not implemented |
-| Barcode scan and external product lookup | Direction defined; scanner and API integration not implemented |
-| Fixed SVG category icons | Product decision defined; final category artwork not implemented |
+| One account / one personal inventory | V1 product requirement; inventory model not implemented |
+| Four fixed product categories | V1 product requirement; inventory UI/data not implemented |
+| Add product details | V1 product requirement; workflow not implemented |
+| Product suggestions catalogue | Deferred; not V1 |
+| Barcode scanning and external lookup | Deferred; not V1 |
+| Low-stock thresholds and alerts | Deferred; not V1 |
+| Purchase/Add and Consume operations | V1 product requirement; workflows not implemented |
+| Current-stock display and product activity history | V1 product requirement; features not implemented |
+| Archive and restore | V1 product requirement; workflow not implemented |
+| Transaction edit/delete/backdating | Deferred; not V1 |
+| Home current-month purchase-spending summary | V1 product requirement; dashboard not implemented |
+| Dedicated Spending analytics page | Deferred; not V1 |
+| Fixed SVG category icons | Product direction recorded; final artwork and application UI not implemented |
 
 The actual repository code, migrations, tests, and reviewed pull requests determine implementation status. Do not claim a feature is implemented merely because it is described here.
 
@@ -440,6 +403,8 @@ The actual repository code, migrations, tests, and reviewed pull requests determ
 
 - This PRD is the authoritative product-requirements source for IntiVentory Web.
 - Product changes must be reviewed and accepted by Mahesh before they become requirements.
+- Keep the first implementation limited to the V1 scope in this PRD. Do not pull items from `future-decisions/` into V1 without explicit owner approval.
+- When a deferred item is promoted, update this PRD first and move or close its future-decision entry so there is one authoritative requirement.
 - Keep proposals and unresolved questions visibly marked as open.
 - Update this PRD when the owner confirms a product decision.
 - Keep architecture, design, roadmap, and agent instructions aligned with this PRD; do not duplicate the full product specification in those files.

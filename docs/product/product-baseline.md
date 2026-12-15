@@ -6,6 +6,8 @@
 
 > This is a dated baseline, not a promise that every planned capability exists. Update it when implementation or an accepted product decision changes. Keep platform-specific implementation details in their own repositories.
 
+> **Historical Web-scope note:** This snapshot predates the 2026-12-16 V1 scope reset. For the current Web V1 requirements, use [the authoritative Web PRD](PRD.md) and [future-version decisions](future-decisions/README.md); older Web feature ideas in this snapshot are not current V1 commitments.
+
 ---
 
 ## 1. Product identity

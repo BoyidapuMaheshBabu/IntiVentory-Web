@@ -28,32 +28,38 @@ A simple personal inventory for physical household items and replenishable essen
 
 IntiVentory Web is a separate online-first application from the native IntiVentory Android application. Android provides a reference for existing inventory behavior; account sharing, data migration, and Android–Web synchronization are not assumed.
 
-## Product Capabilities and Constraints
+## V1 Product Capabilities and Constraints
 
-- The Web MVP defines four fixed categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Each category has a fixed, application-provided SVG icon; users cannot change category icons.
-- Individual products have no assigned emoji or decorative symbol. Product identity is communicated by its name and stock information.
-- The personal inventory starts empty. When adding a product, users may select a curated common-product suggestion or create a custom product; the catalogue never prepopulates the user's inventory.
-- Product creation offers two paths: Scan barcode, or Add product details. Barcode scanning decodes locally and can request an external product-data lookup; all returned details require user review before saving.
-- The product creation and edit forms show a Stock alert control. It is ON by default for a newly created product; when enabled, the form presents a per-product threshold quantity control (range/slider plus direct numeric entry) using the product's supported measurement unit (Mass: g/kg; Liquid: ml/L; Count: whole-number Units). The user can switch it OFF. On edit, show the product's saved enabled/disabled state and threshold. No universal threshold quantity is prefilled; the low-stock state begins when current stock is at or below the configured threshold. Threshold requirement/skip behavior and alert delivery remain open in the PRD.
-- These four categories are fixed for V1; users cannot create, rename, or delete categories.
-- The core inventory workflows are product creation, Add (purchase/stock addition), Consume, current-stock display, product details, and purchase history.
-- **Engineering constraint:** Before implementing product-name uniqueness in Supabase/PostgreSQL, verify a consistent Unicode canonicalization and case-folding strategy across frontend, backend, and database. Do not assume JavaScript `toLowerCase()` or PostgreSQL `lower()` alone is sufficient. The database-level uniqueness rule must include archived products. See the implementation warning in the [Web PRD](docs/product/PRD.md).
-- Product names must be unique within the same category of a personal inventory using Unicode-aware, case-insensitive comparison after trimming leading/trailing whitespace and collapsing repeated whitespace. Archived products continue reserving their names; archive/restore preserves stock and all Add/Purchase and Consume history.
-- Product names support Unicode text from the first database version, independent of the app interface language. The maximum is 40 user-perceived characters (Unicode grapheme clusters); trim leading/trailing whitespace and normalize repeated whitespace. Apply equivalent validation in frontend and backend. App-interface translations are separate from saved product names.
-- Add records require quantity and amount; ₹0 is valid for free items; missing required values and negative quantity/amount must be rejected.
-- Consume must reject a quantity greater than available stock and show an insufficient-stock alert.
-- New Purchase/Add and Consume records default to today; only today or the previous six calendar dates may be selected. Future dates are rejected.
-- Purchase/Add and Consume records can be edited only while their existing transaction date is within that seven-calendar-date window. Older records are read-only; changing an old record's date cannot make it editable again.
-- Edits preserve the immutable original creation timestamp and are rejected atomically if they would make stock negative.
-- A transaction can be deleted only within 30 minutes of original creation. The backend must enforce this limit; editing never resets the deletion window. This deletion window is separate from the seven-day date/editing window.
-- The timezone used to calculate the seven-calendar-date window must be decided and applied consistently by frontend and backend.
-- Each purchase remains a distinct dated/time-stamped record; repeated purchases contribute to combined current stock and product purchase spending.
-- The Home spending reference is current-calendar-month purchase spending from the first day through the current date. The exact Web adaptation remains open.
-- Do not introduce a multi-member household model, household invitations/roles, multiple inventories per account, or a dedicated multi-business inventory mode.
-- IntiVentory tracks physical household inventory items only. Bills, utilities, recharges, rent, subscriptions, service-only charges, and long-term household assets are outside the product scope; Others does not make them valid inventory products.
-- Barcode lookup is a convenience, not a dependency. A user must still be able to create a product through Add product details when a barcode is unreadable, not found, or the lookup service is unavailable.
-- Supabase is the selected backend platform. Inventory schema, stock-operation implementation, and inventory-specific RLS are not yet implemented.
-- Keep the project within the ₹0 budget target; check quotas and billing conditions before relying on hosted services.
+The initial V1 release is intentionally focused on the core personal-inventory workflow.
+
+- Each email-authenticated account owns one private inventory.
+- V1 has four fixed categories: Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, and Others. Each category uses an application-provided SVG icon.
+- Product creation uses **Add product details**. Users provide a product name, category, and one supported measurement dimension/unit.
+- V1 measurement dimensions are Mass (g/kg), Liquid (ml/L), and generic Units (whole-number counts). Do not add item-specific count labels.
+- A product is created separately from stock. Creating a product does not add stock or a purchase.
+- Add/Purchase increases current stock and creates a separate record containing quantity, amount, and a backend-generated timestamp. ₹0 is valid for a free item.
+- Consume reduces stock and creates a separate activity record. Reject any operation that would make stock negative.
+- Product details show product identity, category, measurement, current stock, purchase spending, and a combined chronological Purchase/Add and Consume history.
+- Products can be archived/restored without losing identity, stock, or history. Permanent deletion is allowed only when there are no transactions.
+- Home shows one current-calendar-month spending total derived only from Purchase/Add records.
+- Product names follow the owner-confirmed 40-grapheme Unicode limit and category-scoped case-insensitive uniqueness behavior. Preserve this behavior while technically verifying database enforcement before migration.
+- Enforce user ownership and stock integrity at the backend/database boundary, not only in the frontend.
+
+### Explicit V1 exclusions
+
+Do not implement these as part of the first release:
+
+- Curated product suggestion catalogue.
+- Barcode scanning or external product lookup.
+- Low-stock thresholds, alert controls, or device/browser notifications.
+- Transaction editing, transaction deletion, or backdated transaction entry.
+- Dedicated Spending pages, custom date ranges, multiple charts, category distributions, or product rankings.
+
+These are candidates in [the future-version decisions register](docs/product/future-decisions/README.md), not V1 requirements.
+
+### Engineering boundary
+
+Supabase/PostgreSQL remains the selected backend. The inventory schema, atomic stock operations, and inventory-specific RLS are not yet implemented. Recommend and review the simplest safe technical approach before creating migrations. Avoid new services, packages, abstraction layers, or paid dependencies unless there is a concrete need and owner approval.
 
 ## Brand Commitments
 
