@@ -60,8 +60,13 @@ function sanitizeAuthError(message: string): string {
   if (normalized.includes("network") || normalized.includes("fetch") || normalized.includes("failed to fetch")) {
     return "Unable to connect. Check your internet and try again.";
   }
-  if (normalized.includes("too many requests") || normalized.includes("rate limit")) {
-    return "Too many attempts. Please wait a moment and try again.";
+  if (
+    normalized.includes("too many requests") ||
+    normalized.includes("rate limit") ||
+    normalized.includes("for security purposes") ||
+    normalized.includes("you can only request this after")
+  ) {
+    return "Too many attempts. Try again in a moment.";
   }
 
   return "Something went wrong. Please try again.";
@@ -90,6 +95,7 @@ function App() {
     return recoveryType === "recovery" ? "update-password" : "sign-in";
   });
   const [email, setEmail] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -112,6 +118,7 @@ function App() {
   const isPasswordMismatchError =
     feedback?.kind === "error" && feedback.text.toLowerCase().includes("passwords don’t match");
   const showEmailError = emailTouched && email && !isValidEmail(email);
+  const updatePasswordEmail = user?.email?.trim() || resetEmail.trim();
 
   // Sync tab title with the visible screen
   useEffect(() => {
@@ -153,6 +160,7 @@ function App() {
     if (loading) return;
     if (view === "update-password" && nextView !== "update-password") {
       clearRecoveryUrl();
+      setResetEmail("");
     }
     setView(nextView);
     setFeedback(null);
@@ -244,7 +252,7 @@ function App() {
           text: "You’re signed in.",
         });
       } else if (view === "sign-up") {
-        const { data, error } = await supabase.auth.signUp({
+        const { error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: { emailRedirectTo: window.location.origin },
@@ -255,32 +263,35 @@ function App() {
         setConfirmPassword("");
         setFeedback({
           kind: "success",
-          text: data.session
-            ? "Your account has been created."
-            : "Check your inbox for a verification link to finish creating your account.",
+          text: "Account created. You’re signed in.",
         });
       } else if (view === "reset") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        const submittedEmail = email.trim();
+        const { error } = await supabase.auth.resetPasswordForEmail(submittedEmail, {
           redirectTo: window.location.origin,
         });
         if (error) throw error;
 
+        setResetEmail(submittedEmail);
         setFeedback({
           kind: "success",
-          text: "If an account exists for that email, a password reset link is on its way.",
+          text: `If an account exists for ${submittedEmail}, a password reset link is on its way.`,
         });
       } else {
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
 
+        await supabase.auth.signOut();
+
         clearRecoveryUrl();
         setView("sign-in");
+        setResetEmail("");
         setPassword("");
         setConfirmPassword("");
         setShowPassword(false);
         setFeedback({
           kind: "success",
-          text: "Your password has been updated. Sign in with your new password.",
+          text: "Password updated. Sign in with your new password.",
         });
       }
     } catch (error) {
@@ -336,6 +347,11 @@ function App() {
           <div className="auth-heading">
             <h1 id="auth-title">{currentCopy.title}</h1>
             <p>{currentCopy.description}</p>
+            {view === "update-password" && (
+              <p className="auth-account-context">
+                Updating password for: <strong>{updatePasswordEmail || "your account"}</strong>
+              </p>
+            )}
           </div>
 
           {!isSupabaseConfigured && (
