@@ -82,6 +82,26 @@ isOneToOne: false
               "activity_id": string,"amount_paise": number,"created_at": string,"kind": string,"new_balance": number,"product_id": string,"quantity_base": number,"unit_entered": string
             }[]
                            },
+"archive_product":
+{ Args: { "p_product_id": string }; Returns: {
+              "balance": number,
+"category": string,
+"created_at": string,
+"dimension": string,
+"id": string,
+"is_archived": boolean,
+"name": string,
+"name_key": string,
+"owner_id": string,
+"unit": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "products"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "consume":
 { Args: { "p_product_id": string,"p_quantity": number,"p_unit": string }; Returns: {
               "activity_id": string,"amount_paise": number,"created_at": string,"kind": string,"new_balance": number,"product_id": string,"quantity_base": number,"unit_entered": string
@@ -89,6 +109,29 @@ isOneToOne: false
                            },
 "create_product":
 { Args: { "p_category": string,"p_dimension": string,"p_name": string,"p_unit": string }; Returns: {
+              "balance": number,
+"category": string,
+"created_at": string,
+"dimension": string,
+"id": string,
+"is_archived": boolean,
+"name": string,
+"name_key": string,
+"owner_id": string,
+"unit": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "products"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"delete_product_if_empty":
+{ Args: { "p_product_id": string }; Returns: undefined
+                           },
+"restore_product":
+{ Args: { "p_product_id": string }; Returns: {
               "balance": number,
 "category": string,
 "created_at": string,
