@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "products": {
+            "activities": {
+                  Row: {
+                    "amount_paise": number | null,"created_at": string,"id": string,"kind": string,"owner_id": string,"product_id": string,"quantity_base": number,"unit_entered": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise"?: number | null,"created_at"?: string,"id"?: string,"kind": string,"owner_id": string,"product_id": string,"quantity_base": number,"unit_entered": string
+                  }
+                  Update: {
+                    "amount_paise"?: number | null,"created_at"?: string,"id"?: string,"kind"?: string,"owner_id"?: string,"product_id"?: string,"quantity_base"?: number,"unit_entered"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activities_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
                   Row: {
                     "balance": number,"category": string,"created_at": string,"dimension": string,"id": string,"is_archived": boolean,"name": string,"name_key": string,"owner_id": string,"unit": string,"updated_at": string
                   }
@@ -57,7 +77,17 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "create_product":
+            "add_purchase":
+{ Args: { "p_amount_paise": number,"p_product_id": string,"p_quantity": number,"p_unit": string }; Returns: {
+              "activity_id": string,"amount_paise": number,"created_at": string,"kind": string,"new_balance": number,"product_id": string,"quantity_base": number,"unit_entered": string
+            }[]
+                           },
+"consume":
+{ Args: { "p_product_id": string,"p_quantity": number,"p_unit": string }; Returns: {
+              "activity_id": string,"amount_paise": number,"created_at": string,"kind": string,"new_balance": number,"product_id": string,"quantity_base": number,"unit_entered": string
+            }[]
+                           },
+"create_product":
 { Args: { "p_category": string,"p_dimension": string,"p_name": string,"p_unit": string }; Returns: {
               "balance": number,
 "category": string,
