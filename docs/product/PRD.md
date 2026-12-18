@@ -296,7 +296,7 @@ The example demonstrates the required distinction:
 
 The product activity history must preserve the distinction between the two activity types while presenting them together chronologically.
 
-**UI/UX note (not an implementation decision):** Compact filters such as All, Purchased, and Consumed were discussed as one possible way to let users focus on a single activity type. This was an example only, not an approved UI design or committed requirement. Kilo Code and designers must not treat these specific buttons, labels, or controls as a fixed implementation plan. The final Web interaction remains a design decision.
+**UI/UX note (not an implementation decision):** Compact filters such as All, Purchased, and Consumed were discussed as one possible way to let users focus on a single activity type. This was an example only, not an approved UI design or committed requirement. The reasoning partner, implementation partner, and owner must not treat these specific buttons, labels, or controls as a fixed implementation plan. The final Web interaction remains a design decision.
 
 ## 9. Home spending dashboard
 

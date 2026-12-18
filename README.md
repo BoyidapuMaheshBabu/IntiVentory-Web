@@ -237,7 +237,6 @@ IntiVentory-Web/
     │   └── system-design.md
     ├── design/
     │   ├── README.md
-    │   ├── home-inventory-screen.svg
     │   └── login-page.md
     ├── security/
     │   └── authentication.md
@@ -405,7 +404,7 @@ Do not treat a successful frontend build as proof that Supabase authentication, 
 | [Web PRD](docs/product/PRD.md) | Authoritative V1 product scope, workflows, validation rules, and implementation boundary |
 | [V1 Decision Status](docs/product/open-questions.md) | Confirms that no unresolved product-owner decision blocks the initial V1 plan |
 | [Future-version decisions](docs/product/future-decisions/README.md) | Deferred product and technical candidates grouped by possible future version |
-| [PRODUCT.md](PRODUCT.md) | Concise Impeccable context derived from the Web PRD, plus platform and brand constraints |
+| [PRODUCT.md](PRODUCT.md) | Concise product context derived from the Web PRD, plus platform and brand constraints |
 | [Cross-Platform Product Baseline](docs/product/product-baseline.md) | Dated overview of Android and Web, verified status, constraints, open questions, and GitHub workflow |
 | [Documentation Index](docs/README.md) | Structure and conventions for web technical documentation |
 | [System Design](docs/architecture/system-design.md) | Current application architecture and implementation boundaries |

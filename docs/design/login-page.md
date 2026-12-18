@@ -1,9 +1,5 @@
 # Login page — surface brief
 
-## Mode
-
-Operate. The visitor is completing an account task.
-
 ## Confirmed direction
 
 - Calm, clean, welcoming, and professional.

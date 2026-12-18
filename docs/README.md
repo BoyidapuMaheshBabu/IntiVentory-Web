@@ -18,9 +18,7 @@ docs/
 │   ├── product-baseline.md
 │   └── money-management.md
 ├── development/
-│   ├── working-approach.md
-│   └── prompts/
-│       └── v1-product-and-architecture-review.md
+│   └── working-approach.md
 ├── architecture/
 │   └── system-design.md
 ├── design/
@@ -47,14 +45,13 @@ docs/
 | [Product Requirements Document](product/PRD.md) | **Single authoritative source** for the focused V1 product scope, approved behavior, validation, and implementation boundary |
 | [V1 Decision Status](product/open-questions.md) | Confirms the current V1 decision baseline and identifies engineering topics that need technical design, not new product features |
 | [Future-version decisions](product/future-decisions/README.md) | Deferred product ideas and previously open questions grouped under provisional future-version buckets |
-| [PRODUCT.md](../PRODUCT.md) | Concise Impeccable product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
+| [PRODUCT.md](../PRODUCT.md) | Concise product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
 | [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
 | [Purchase Spending notes](product/money-management.md) | Future-version concept for detailed spending analytics; current V1 includes only the Home monthly total |
 | [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
 | [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the deferred barcode-scanning and external product-lookup direction |
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
-| [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
-| [V1 product and architecture review prompt](development/prompts/v1-product-and-architecture-review.md) | Read-only DeepSeek/OpenCode prompt for product validation, stack review, readiness verdict, and phased V1 planning |
+| [Owner-led working approach](development/working-approach.md) | Three-party roles, phase branches, implementation, screenshot-based design review in the PR, verification, and approval gates |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
 
 ## Shared Product Identity
