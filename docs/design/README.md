@@ -1,3 +1,3 @@
 # IntiVentory Web — Design References
 
-No approved V1 inventory screen design exists yet. New V1 design will be created in Penpot and reviewed before implementation.
+No approved V1 inventory screen design exists yet. V1 UI design review happens via screenshots in the PR.
