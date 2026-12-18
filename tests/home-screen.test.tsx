@@ -132,7 +132,7 @@ describe("Home screen", () => {
     ]);
   });
 
-  it("navigates to the category placeholder when a card is tapped", async () => {
+  it("navigates to the category screen when a card is tapped", async () => {
     rpcMock.mockResolvedValue(spendingResponse(0));
 
     render(
@@ -146,7 +146,7 @@ describe("Home screen", () => {
     expect(
       await screen.findByRole("heading", { name: "Food & Kitchen" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Coming in the next slice.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add product" })).toBeInTheDocument();
   });
 
   it("signs out from the app header", async () => {
