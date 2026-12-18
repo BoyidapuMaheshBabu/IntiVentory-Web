@@ -2,7 +2,7 @@
 
 **Project:** IntiVentory Web  
 **Owner:** Mahesh  
-**Primary implementation agent:** Kilo Code  
+**Primary implementation agent:** OpenCode + DeepSeek  
 **Design review workspace:** Penpot  
 **Status:** Owner-provided working approach, recorded on 2026-12-01
 
@@ -14,7 +14,7 @@ This document records how the project is planned, designed, implemented, reviewe
 |---|---|
 | **Mahesh — Product owner** | Owns product vision, priorities, product behavior, phase approval, design review, implementation review, and merge approval |
 | **ChatGPT — Development copilot** | Helps clarify intent, evaluate product behavior, research options, structure requirements, and prepare accurate instructions when asked |
-| **Kilo Code — Implementation agent** | Inspects the repository, proposes phase plans and designs, creates Penpot artifacts, implements approved work, verifies changes, and reports exact results |
+| **OpenCode + DeepSeek — Implementation agent** | Inspects the repository, proposes phase plans and designs, creates Penpot artifacts, implements approved work, verifies changes, and reports exact results |
 | **Penpot — Design review** | Holds editable proposed system designs, flows, pages, and screens for the owner's review before corresponding code is written |
 
 The coding agent may recommend improvements, but it must not take product ownership or convert its own suggestions into accepted decisions.
@@ -40,7 +40,7 @@ The project advances phase by phase. Do not skip an approval gate to move faster
 
 Planning happens before implementation.
 
-Kilo Code should first inspect the relevant product knowledge, existing design references, current code, and backend structure. Then it should propose:
+OpenCode + DeepSeek should first inspect the relevant product knowledge, existing design references, current code, and backend structure. Then it should propose:
 
 - The product behavior and user workflows for the area.
 - A complete, ordered phase breakdown.
@@ -51,7 +51,7 @@ Kilo Code should first inspect the relevant product knowledge, existing design r
 - Acceptance criteria and verification expectations.
 - Risks, unknowns, and decisions that require the owner's input.
 
-Kilo Code should show the proposed system and relevant user flows/screens in Penpot so the owner can understand and review the direction visually.
+OpenCode + DeepSeek should show the proposed system and relevant user flows/screens in Penpot so the owner can understand and review the direction visually.
 
 **Approval gate:** The owner reviews the plan, requests refinements as needed, and explicitly approves the phase plan. Until then, the plan remains a proposal. No implementation branch or code work for those phases should be treated as approved execution.
 
@@ -72,7 +72,7 @@ Use the repository's established branch naming style. Branch names should clearl
 
 ### Reviewing a phase
 
-When implementation is complete, Kilo Code must report:
+When implementation is complete, OpenCode + DeepSeek must report:
 
 - Exact branch name and base commit.
 - What changed and which files changed.
@@ -85,7 +85,7 @@ The branch remains open for refinement until the owner accepts it.
 
 ### Merge and next phase
 
-- Kilo Code must not merge a phase branch based on its own judgment.
+- OpenCode + DeepSeek must not merge a phase branch based on its own judgment.
 - The owner explicitly confirms when the branch is ready to merge.
 - Only after that confirmation may the merge be performed.
 - Verify the merge commit and confirm the required phase changes exist on main.
@@ -99,7 +99,7 @@ Penpot is part of both the planning process and the implementation process.
 
 ### During product/system planning
 
-Kilo Code should use Penpot to present the proposed system in a form the owner can review. Depending on the feature, this can include:
+OpenCode + DeepSeek should use Penpot to present the proposed system in a form the owner can review. Depending on the feature, this can include:
 
 - Page and screen structures.
 - User journeys and interaction flows.
@@ -127,7 +127,7 @@ For a backend-only phase with no page or screen, present the relevant backend/sy
 
 ### Tool availability
 
-Kilo Code must verify that the Penpot connection and required capabilities are actually available. If it cannot create or edit the Penpot artifact, it must report the exact blocker and stop at that review gate. It must not claim that a design was created or approved when it was not.
+OpenCode + DeepSeek must verify that the Penpot connection and required capabilities are actually available. If it cannot create or edit the Penpot artifact, it must report the exact blocker and stop at that review gate. It must not claim that a design was created or approved when it was not.
 
 ## 6. Implementation boundaries
 
@@ -149,7 +149,7 @@ Use these labels consistently:
 | Label | Meaning |
 |---|---|
 | **Recorded** | Captured in project documentation or the owner's stated direction |
-| **Proposed** | Suggested by Kilo Code or another contributor; not accepted yet |
+| **Proposed** | Suggested by OpenCode + DeepSeek or another contributor; not accepted yet |
 | **Approved** | Explicitly accepted by the owner |
 | **Designed** | Created in Penpot; this alone does not mean approved |
 | **Design approved** | Owner explicitly accepted the Penpot artifact |
@@ -177,4 +177,4 @@ Approval of one checkpoint does not automatically approve later checkpoints.
 
 When uncertain, stop at the current approval gate and explain what needs review. Do not infer approval from silence, a previous approval of a different screen, an approved phase plan, or the agent's confidence.
 
-**The owner decides what to build and when to proceed. Kilo Code prepares, designs, implements, and verifies according to those approved decisions.**
+**The owner decides what to build and when to proceed. OpenCode + DeepSeek prepares, designs, implements, and verifies according to those approved decisions.**
