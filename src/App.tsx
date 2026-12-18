@@ -1,15 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import appIcon from "../docs/assets/intiventory-app-icon.svg";
+import { getPasswordStrength } from "./lib/passwordStrength";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { useAuth } from "./context/AuthContext";
 
 type AuthView = "sign-in" | "sign-up" | "reset" | "update-password";
 type Feedback = { kind: "success" | "error" | "info"; text: string };
-type PasswordStrength = {
-  score: number;
-  label: "Weak" | "Fair" | "Good" | "Strong";
-  className: "weak" | "fair" | "good" | "strong";
-};
 
 const copy = {
   "sign-in": {
@@ -37,30 +33,6 @@ const copy = {
     busy: "Updating password…",
   },
 } satisfies Record<AuthView, { title: string; description: string; action: string; busy: string }>;
-
-function getPasswordStrength(value: string): PasswordStrength | null {
-  if (!value) return null;
-
-  const variety = [
-    /[a-z]/.test(value),
-    /[A-Z]/.test(value),
-    /[0-9]/.test(value),
-    /[^A-Za-z0-9]/.test(value),
-  ].filter(Boolean).length;
-
-  const score = Math.min(
-    4,
-    (value.length >= 8 ? 1 : 0) +
-      (value.length >= 12 ? 1 : 0) +
-      (variety >= 2 ? 1 : 0) +
-      (variety >= 3 ? 1 : 0),
-  );
-
-  if (score >= 4) return { score, label: "Strong", className: "strong" };
-  if (score === 3) return { score, label: "Good", className: "good" };
-  if (score === 2) return { score, label: "Fair", className: "fair" };
-  return { score, label: "Weak", className: "weak" };
-}
 
 function clearRecoveryUrl() {
   if (typeof window !== "undefined" && (window.location.hash || window.location.search)) {
@@ -470,7 +442,7 @@ function App() {
                           className={
                             "password-strength-fill strength-" + passwordStrength.className
                           }
-                          style={{ width: (passwordStrength.score / 4) * 100 }}
+                          style={{ width: `${passwordStrength.widthPercent}%` }}
                         />
                       </div>
                     </div>
