@@ -630,6 +630,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .symbol-food { background: #F3EEDD; color: #76643A; }
 .symbol-home { background: #E8F0EA; color: #426B52; }
 .symbol-personal { background: #F1E9E8; color: #805B56; }
+.symbol-others { background: #ECEFEA; color: #55665C; }
 
 .preview-row-copy {
   display: grid;
@@ -756,4 +757,305 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px;
+  background: var(--color-warm-mist);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-warm-mist);
+}
+
+.app-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand signout"
+    "email email";
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 16px 9px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-white);
+}
+
+.app-brand {
+  grid-area: brand;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  justify-self: start;
+  min-width: 0;
+  border-radius: 10px;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.app-brand-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.app-brand-name {
+  font-size: 17px;
+  font-weight: 720;
+  letter-spacing: -0.5px;
+}
+
+.app-user-email {
+  grid-area: email;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-signout {
+  grid-area: signout;
+  justify-self: end;
+  padding: 7px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.app-signout:hover:not(:disabled) {
+  border-color: var(--color-sage);
+  background: #F5F8F3;
+}
+
+.app-signout:disabled { opacity: 0.65; }
+
+.app-content {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: 20px 16px 44px;
+}
+
+.home { display: grid; gap: 22px; }
+
+.home-spending {
+  padding: 20px;
+  border: 1px solid var(--color-sage);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.home-spending-label {
+  margin: 0 0 7px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.3px;
+}
+
+.home-spending-total {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: clamp(34px, 10vw, 46px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-spending-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.home-spending-loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-sage);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: home-spin 0.8s linear infinite;
+}
+
+@keyframes home-spin {
+  to { transform: rotate(360deg); }
+}
+
+.home-spending-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 44px;
+}
+
+.home-spending-error p {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.home-section-title {
+  margin: 0 0 10px;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.1px;
+}
+
+.home-categories {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-category-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.home-category-card:hover {
+  border-color: var(--color-sage);
+  background: #FBFCF9;
+}
+
+.home-category-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.home-category-name {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 640;
+  line-height: 1.3;
+}
+
+.home-category-chevron {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  opacity: 0.5;
+}
+
+.home-category-chevron svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-empty-state {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--color-sage);
+  border-radius: 12px;
+  background: #FAFBF7;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.placeholder-screen {
+  padding: 34px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-white);
+  text-align: center;
+}
+
+.placeholder-eyebrow {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.placeholder-screen h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 27px;
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.placeholder-copy {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+@media (min-width: 640px) {
+  .app-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand email signout";
+    gap: 12px;
+    padding: 11px 22px;
+  }
+
+  .app-user-email {
+    justify-self: end;
+    max-width: 46vw;
+  }
+
+  .app-content { padding: 28px 24px 56px; }
+
+  .home { gap: 26px; }
+
+  .home-spending { padding: 26px 28px; }
+
+  .home-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

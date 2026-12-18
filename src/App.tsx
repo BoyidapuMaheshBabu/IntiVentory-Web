@@ -3,6 +3,7 @@ import appIcon from "../docs/assets/intiventory-app-icon.svg";
 import { getPasswordStrength } from "./lib/passwordStrength";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { useAuth } from "./context/AuthContext";
+import { AppShell } from "./components/AppShell";
 
 type AuthView = "sign-in" | "sign-up" | "reset" | "update-password";
 type Feedback = { kind: "success" | "error" | "info"; text: string };
@@ -102,7 +103,7 @@ function App() {
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
   const feedbackId = useId();
 
-  const { session, user, signOut: authSignOut } = useAuth();
+  const { session, user, loading: authLoading, signOut: authSignOut } = useAuth();
 
   const passwordStrength = getPasswordStrength(password);
   const currentCopy = copy[view];
@@ -112,10 +113,13 @@ function App() {
     feedback?.kind === "error" && feedback.text.toLowerCase().includes("passwords don’t match");
   const showEmailError = emailTouched && email && !isValidEmail(email);
 
-  // Sync tab title with active view
+  // Sync tab title with the visible screen
   useEffect(() => {
-    document.title = `${currentCopy.title} · IntiVentory`;
-  }, [currentCopy.title]);
+    document.title =
+      session && view !== "update-password"
+        ? "Home · IntiVentory"
+        : `${currentCopy.title} · IntiVentory`;
+  }, [currentCopy.title, session, view]);
 
   // Listen to Supabase password recovery events
   useEffect(() => {
@@ -237,7 +241,7 @@ function App() {
         setPassword("");
         setFeedback({
           kind: "success",
-          text: "You’re signed in. Your household workspace will be available in the next development phase.",
+          text: "You’re signed in.",
         });
       } else if (view === "sign-up") {
         const { data, error } = await supabase.auth.signUp({
@@ -288,6 +292,18 @@ function App() {
       setLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <main className="app-loading" role="status">
+        Loading your workspace…
+      </main>
+    );
+  }
+
+  if (session && view !== "update-password") {
+    return <AppShell />;
+  }
 
   return (
     <main className="auth-layout">
