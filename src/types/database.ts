@@ -130,6 +130,11 @@ isOneToOne: false
 "delete_product_if_empty":
 { Args: { "p_product_id": string }; Returns: undefined
                            },
+"home_month_spending":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "month_end": string,"month_start": string,"total_paise": number
+            }[]
+                           },
 "restore_product":
 { Args: { "p_product_id": string }; Returns: {
               "balance": number,
