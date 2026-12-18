@@ -25,8 +25,6 @@ docs/
 │   └── system-design.md
 ├── design/
 │   ├── README.md
-│   ├── frontend-polish-checklist.md
-│   ├── home-inventory-screen.svg
 │   └── login-page.md
 ├── security/
 │   └── authentication.md
@@ -53,9 +51,8 @@ docs/
 | [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
 | [Purchase Spending notes](product/money-management.md) | Future-version concept for detailed spending analytics; current V1 includes only the Home monthly total |
 | [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
-| [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the accepted but unimplemented barcode-scanning and external product-lookup direction |
+| [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the deferred barcode-scanning and external product-lookup direction |
 | [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
-| [Frontend design & polish checklist](design/frontend-polish-checklist.md) | 17-point visual and frontend quality review checklist |
 | [Owner-led working approach](development/working-approach.md) | Planning, Penpot review, phase branches, implementation, verification, and approval gates |
 | [V1 product and architecture review prompt](development/prompts/v1-product-and-architecture-review.md) | Read-only DeepSeek/OpenCode prompt for product validation, stack review, readiness verdict, and phased V1 planning |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
