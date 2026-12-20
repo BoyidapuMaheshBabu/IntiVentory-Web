@@ -14,6 +14,8 @@ type ProductsState =
   | { status: "success"; products: Product[] }
   | { status: "error" };
 
+type CategoryView = "active" | "archived";
+
 const NOTICE_DURATION_MS = 4000;
 
 export function Category() {
@@ -21,6 +23,7 @@ export function Category() {
   const category = getCategory(categoryId);
   const [state, setState] = useState<ProductsState>({ status: "loading" });
   const [reloadToken, setReloadToken] = useState(0);
+  const [view, setView] = useState<CategoryView>("active");
   const [formOpen, setFormOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -44,7 +47,7 @@ export function Category() {
           .from("products")
           .select("*")
           .eq("category", slug)
-          .eq("is_archived", false)
+          .eq("is_archived", view === "archived")
           .order("created_at", { ascending: true });
 
         if (cancelled) return;
@@ -67,7 +70,7 @@ export function Category() {
     return () => {
       cancelled = true;
     };
-  }, [category, reloadToken]);
+  }, [category, reloadToken, view]);
 
   useEffect(() => {
     if (!notice) return;
@@ -102,13 +105,15 @@ export function Category() {
           <span aria-hidden="true">←</span>
           <span>Back to Home</span>
         </Link>
-        <button
-          className="primary-button category-add"
-          type="button"
-          onClick={() => setFormOpen(true)}
-        >
-          Add product
-        </button>
+        {view === "active" && (
+          <button
+            className="primary-button category-add"
+            type="button"
+            onClick={() => setFormOpen(true)}
+          >
+            Add product
+          </button>
+        )}
       </div>
 
       <header className="category-heading">
@@ -117,6 +122,29 @@ export function Category() {
           {category.name}
         </h1>
       </header>
+
+      <div
+        className="category-view-toggle"
+        role="group"
+        aria-label="Product visibility"
+      >
+        <button
+          className="category-view-option"
+          type="button"
+          aria-pressed={view === "active"}
+          onClick={() => setView("active")}
+        >
+          Active
+        </button>
+        <button
+          className="category-view-option"
+          type="button"
+          aria-pressed={view === "archived"}
+          onClick={() => setView("archived")}
+        >
+          Archived
+        </button>
+      </div>
 
       {notice && (
         <p className="category-notice" role="status">
@@ -143,25 +171,36 @@ export function Category() {
         </div>
       )}
 
-      {state.status === "success" && state.products.length === 0 && (
-        <div className="category-empty">
-          <p>No products yet. Add your first product.</p>
-          <button
-            className="primary-button category-empty-action"
-            type="button"
-            onClick={() => setFormOpen(true)}
-          >
-            Add your first product
-          </button>
-        </div>
-      )}
+      {state.status === "success" &&
+        state.products.length === 0 &&
+        (view === "archived" ? (
+          <div className="category-empty">
+            <p>No archived products.</p>
+          </div>
+        ) : (
+          <div className="category-empty">
+            <p>No products yet. Add your first product.</p>
+            <button
+              className="primary-button category-empty-action"
+              type="button"
+              onClick={() => setFormOpen(true)}
+            >
+              Add your first product
+            </button>
+          </div>
+        ))}
 
       {state.status === "success" && state.products.length > 0 && (
         <ul className="product-list" aria-label="Products">
           {state.products.map((product) => (
             <li key={product.id}>
               <Link className="product-row" to={`/product/${product.id}`}>
-                <span className="product-name">{product.name}</span>
+                <span className="product-row-main">
+                  <span className="product-name">{product.name}</span>
+                  {product.is_archived && (
+                    <span className="archived-badge">Archived</span>
+                  )}
+                </span>
                 <span className="product-stock">
                   {formatStock(product.balance, product.dimension)}
                 </span>
