@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Link, Navigate, Route, Routes, useParams } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 import appIcon from "../../docs/assets/intiventory-app-icon.svg";
 import { useAuth } from "../context/AuthContext";
-import { getCategory } from "../lib/categories";
+import { Category } from "../pages/Category";
 import { Home } from "../pages/Home";
 
 export function AppShell() {
@@ -47,25 +47,12 @@ export function AppShell() {
       <main className="app-content">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/category/:categoryId" element={<CategoryPlaceholder />} />
+          <Route path="/category/:categoryId" element={<Category />} />
           <Route path="/product/:productId" element={<ProductPlaceholder />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>
-  );
-}
-
-function CategoryPlaceholder() {
-  const { categoryId } = useParams<{ categoryId: string }>();
-  const category = getCategory(categoryId);
-
-  return (
-    <section className="placeholder-screen">
-      <p className="placeholder-eyebrow">Category</p>
-      <h1>{category?.name ?? "Category"}</h1>
-      <p className="placeholder-copy">Coming in the next slice.</p>
-    </section>
   );
 }
 

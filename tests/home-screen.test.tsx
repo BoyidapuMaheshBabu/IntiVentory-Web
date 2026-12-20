@@ -13,14 +13,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "../src/components/AppShell";
 import { Home } from "../src/pages/Home";
 
-const { rpcMock, signOutMock } = vi.hoisted(() => ({
+const { rpcMock, signOutMock, fromMock } = vi.hoisted(() => ({
   rpcMock: vi.fn(),
   signOutMock: vi.fn(),
+  fromMock: vi.fn(),
 }));
 
 vi.mock("../src/lib/supabase", () => ({
   isSupabaseConfigured: true,
-  supabase: { rpc: rpcMock },
+  supabase: { rpc: rpcMock, from: fromMock },
 }));
 
 vi.mock("../src/context/AuthContext", () => ({
@@ -56,9 +57,20 @@ function renderHome() {
   );
 }
 
+function mockEmptyProducts() {
+  const order = vi.fn().mockResolvedValue({ data: [], error: null });
+  const archivedEq = vi.fn(() => ({ order }));
+  const categoryEq = vi.fn(() => ({ eq: archivedEq }));
+  const select = vi.fn(() => ({ eq: categoryEq }));
+
+  fromMock.mockReturnValue({ select });
+}
+
 beforeEach(() => {
   rpcMock.mockReset();
   signOutMock.mockReset();
+  fromMock.mockReset();
+  mockEmptyProducts();
 });
 
 afterEach(() => {
@@ -132,7 +144,7 @@ describe("Home screen", () => {
     ]);
   });
 
-  it("navigates to the category placeholder when a card is tapped", async () => {
+  it("navigates to the category screen when a card is tapped", async () => {
     rpcMock.mockResolvedValue(spendingResponse(0));
 
     render(
@@ -146,7 +158,9 @@ describe("Home screen", () => {
     expect(
       await screen.findByRole("heading", { name: "Food & Kitchen" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Coming in the next slice.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No products yet. Add your first product."),
+    ).toBeInTheDocument();
   });
 
   it("signs out from the app header", async () => {
