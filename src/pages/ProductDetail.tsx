@@ -28,10 +28,19 @@ const BASE_UNIT_BY_DIMENSION: Record<string, string> = {
   count: "units",
 };
 
+type HistoryFilter = "all" | "purchase" | "consume";
+
+const HISTORY_FILTERS: { value: HistoryFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "purchase", label: "Purchases" },
+  { value: "consume", label: "Consumes" },
+];
+
 export function ProductDetail() {
   const { productId } = useParams<{ productId: string }>();
   const [state, setState] = useState<DetailState>({ status: "loading" });
   const [reloadToken, setReloadToken] = useState(0);
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
 
   useEffect(() => {
     if (!productId) {
@@ -159,6 +168,16 @@ export function ProductDetail() {
         : total,
     0,
   );
+  const filteredActivities =
+    historyFilter === "all"
+      ? activities
+      : activities.filter((activity) => activity.kind === historyFilter);
+  const filteredEmptyMessage =
+    historyFilter === "purchase"
+      ? "No purchase activity yet."
+      : historyFilter === "consume"
+        ? "No consume activity yet."
+        : "No activity yet.";
 
   return (
     <section className="product-detail" aria-labelledby="product-title">
@@ -217,14 +236,37 @@ export function ProductDetail() {
         className="product-history"
         aria-labelledby="product-history-title"
       >
-        <h2 className="product-section-title" id="product-history-title">
-          History
-        </h2>
+        <div className="product-history-head">
+          <h2 className="product-section-title" id="product-history-title">
+            History
+          </h2>
+          {activities.length > 0 && (
+            <div
+              className="history-filters"
+              role="group"
+              aria-label="Filter history"
+            >
+              {HISTORY_FILTERS.map((filter) => (
+                <button
+                  key={filter.value}
+                  className="history-filter"
+                  type="button"
+                  aria-pressed={historyFilter === filter.value}
+                  onClick={() => setHistoryFilter(filter.value)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         {activities.length === 0 ? (
           <p className="product-history-empty">No activity yet.</p>
+        ) : filteredActivities.length === 0 ? (
+          <p className="product-history-empty">{filteredEmptyMessage}</p>
         ) : (
           <ul className="history-list" aria-label="Activity history">
-            {activities.map((activity) => {
+            {filteredActivities.map((activity) => {
               const quantity = formatStock(
                 activity.quantity_base,
                 product.dimension,

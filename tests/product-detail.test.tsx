@@ -108,6 +108,38 @@ function mockDetail(
   activityOrderMock.mockResolvedValue(activitiesResult);
 }
 
+function mockMixedHistory() {
+  mockDetail(
+    { data: product({ id: "p1", name: "Rice", balance: 2000 }), error: null },
+    {
+      data: [
+        activity({
+          id: "a3",
+          kind: "consume",
+          quantity_base: 500,
+          amount_paise: null,
+          created_at: "2026-12-18T20:15:00.000Z",
+        }),
+        activity({
+          id: "a2",
+          kind: "purchase",
+          quantity_base: 1500,
+          amount_paise: 12000,
+          created_at: "2026-12-17T08:45:00.000Z",
+        }),
+        activity({
+          id: "a1",
+          kind: "purchase",
+          quantity_base: 1000,
+          amount_paise: 5000,
+          created_at: "2026-12-16T10:00:00.000Z",
+        }),
+      ],
+      error: null,
+    },
+  );
+}
+
 function CategoryProbe() {
   const { categoryId } = useParams<{ categoryId: string }>();
 
@@ -487,5 +519,196 @@ describe("Product detail screen", () => {
 
     expect(await screen.findByText("No activity yet.")).toBeInTheDocument();
     expect(activityOrderMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("History filter", () => {
+  it("defaults to All and shows both purchase and consume rows", async () => {
+    mockMixedHistory();
+
+    renderDetail();
+
+    const list = await screen.findByRole("list", {
+      name: "Activity history",
+    });
+    const rows = within(list).getAllByRole("listitem");
+
+    expect(rows).toHaveLength(3);
+    expect(within(list).getByText("Consume")).toBeInTheDocument();
+    expect(within(list).getAllByText("Purchase")).toHaveLength(2);
+    expect(
+      screen.getByRole("group", { name: "Filter history" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Purchases" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Consumes" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("shows only purchase rows when Purchases is selected", async () => {
+    mockMixedHistory();
+
+    renderDetail();
+
+    await screen.findByRole("list", { name: "Activity history" });
+    fireEvent.click(screen.getByRole("button", { name: "Purchases" }));
+
+    const list = screen.getByRole("list", { name: "Activity history" });
+    const rows = within(list).getAllByRole("listitem");
+
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(within(row).getByText("Purchase")).toBeInTheDocument();
+      expect(within(row).queryByText("Consume")).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole("button", { name: "Purchases" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Consumes" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(fromMock).toHaveBeenCalledTimes(2);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
+    expect(productSingleMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows only consume rows when Consumes is selected", async () => {
+    mockMixedHistory();
+
+    renderDetail();
+
+    await screen.findByRole("list", { name: "Activity history" });
+    fireEvent.click(screen.getByRole("button", { name: "Consumes" }));
+
+    const list = screen.getByRole("list", { name: "Activity history" });
+    const rows = within(list).getAllByRole("listitem");
+
+    expect(rows).toHaveLength(1);
+    expect(within(rows[0]).getByText("Consume")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("-500 g")).toBeInTheDocument();
+    expect(within(rows[0]).queryByText(/₹/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Consumes" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(fromMock).toHaveBeenCalledTimes(2);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("restores both kinds when returning to All", async () => {
+    mockMixedHistory();
+
+    renderDetail();
+
+    await screen.findByRole("list", { name: "Activity history" });
+    fireEvent.click(screen.getByRole("button", { name: "Purchases" }));
+    expect(
+      within(
+        screen.getByRole("list", { name: "Activity history" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Consumes" }));
+    expect(
+      within(
+        screen.getByRole("list", { name: "Activity history" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    const list = screen.getByRole("list", { name: "Activity history" });
+    const rows = within(list).getAllByRole("listitem");
+
+    expect(rows).toHaveLength(3);
+    expect(within(list).getByText("Consume")).toBeInTheDocument();
+    expect(within(list).getAllByText("Purchase")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("shows a filter-specific empty message when the selected filter has no rows", async () => {
+    mockDetail(
+      { data: product({ id: "p1", name: "Rice", balance: 1500 }), error: null },
+      {
+        data: [
+          activity({
+            id: "a1",
+            kind: "purchase",
+            quantity_base: 1500,
+            amount_paise: 12000,
+            created_at: "2026-12-17T08:45:00.000Z",
+          }),
+        ],
+        error: null,
+      },
+    );
+
+    renderDetail();
+
+    await screen.findByRole("list", { name: "Activity history" });
+    fireEvent.click(screen.getByRole("button", { name: "Consumes" }));
+
+    expect(screen.getByText("No consume activity yet.")).toBeInTheDocument();
+    expect(screen.queryByText("No activity yet.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("list", { name: "Activity history" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Filter history" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Consumes" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Purchases" }));
+    expect(
+      within(
+        screen.getByRole("list", { name: "Activity history" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(1);
+    expect(
+      screen.queryByText("No consume activity yet."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps stock and total purchase spending visible and unchanged while filtering", async () => {
+    mockMixedHistory();
+
+    renderDetail();
+
+    await screen.findByRole("list", { name: "Activity history" });
+    expect(screen.getByText("2 kg")).toBeInTheDocument();
+    expect(screen.getByText("₹170")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Purchases" }));
+    expect(screen.getByText("2 kg")).toBeInTheDocument();
+    expect(screen.getByText("₹170")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Consumes" }));
+    expect(screen.getByText("2 kg")).toBeInTheDocument();
+    expect(screen.getByText("₹170")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getByText("2 kg")).toBeInTheDocument();
+    expect(screen.getByText("₹170")).toBeInTheDocument();
+    expect(fromMock).toHaveBeenCalledTimes(2);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
   });
 });
