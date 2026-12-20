@@ -4,6 +4,7 @@ import appIcon from "../../docs/assets/intiventory-app-icon.svg";
 import { useAuth } from "../context/AuthContext";
 import { Category } from "../pages/Category";
 import { Home } from "../pages/Home";
+import { ProductDetail } from "../pages/ProductDetail";
 
 export function AppShell() {
   const { user, signOut } = useAuth();
@@ -48,20 +49,10 @@ export function AppShell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/category/:categoryId" element={<Category />} />
-          <Route path="/product/:productId" element={<ProductPlaceholder />} />
+          <Route path="/product/:productId" element={<ProductDetail />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>
-  );
-}
-
-function ProductPlaceholder() {
-  return (
-    <section className="placeholder-screen">
-      <p className="placeholder-eyebrow">Product</p>
-      <h1>Product details</h1>
-      <p className="placeholder-copy">Coming in the next slice.</p>
-    </section>
   );
 }
