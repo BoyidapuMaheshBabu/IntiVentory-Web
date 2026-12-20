@@ -106,15 +106,12 @@ async function openAddForm() {
 
 function fillAddForm(
   dialog: HTMLElement,
-  values: { name: string; dimension: string; unit: string },
+  values: { name: string; dimension: string },
 ) {
   fireEvent.change(within(dialog).getByLabelText("Product name"), {
     target: { value: values.name },
   });
   fireEvent.click(within(dialog).getByRole("radio", { name: values.dimension }));
-  fireEvent.change(within(dialog).getByRole("combobox", { name: "Unit" }), {
-    target: { value: values.unit },
-  });
 }
 
 beforeEach(() => {
@@ -250,32 +247,35 @@ describe("Add product form", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("filters unit options by dimension and resets an incompatible unit", async () => {
-    mockProductsResult({ data: [], error: null });
+  it.each([
+    { label: "Mass", dimension: "mass", expectedUnit: "g" },
+    { label: "Liquid", dimension: "liquid", expectedUnit: "ml" },
+    { label: "Count", dimension: "count", expectedUnit: "units" },
+  ])(
+    "submits create_product with the unit derived from the $label dimension",
+    async ({ label, dimension, expectedUnit }) => {
+      mockProductsResult({ data: [], error: null });
+      rpcMock.mockResolvedValue({ data: null, error: null });
 
-    renderCategory();
-    const dialog = await openAddForm();
-    const unitSelect = within(dialog).getByRole("combobox", {
-      name: "Unit",
-    }) as HTMLSelectElement;
+      renderCategory();
+      const dialog = await openAddForm();
 
-    expect(unitSelect).toBeDisabled();
+      fillAddForm(dialog, { name: "Milk", dimension: label });
+      fireEvent.click(
+        within(dialog).getByRole("button", { name: "Save product" }),
+      );
 
-    fireEvent.click(within(dialog).getByRole("radio", { name: "Mass" }));
-    expect(unitSelect).toBeEnabled();
-    expect(Array.from(unitSelect.options).map((option) => option.value)).toEqual(
-      ["", "g", "kg"],
-    );
-
-    fireEvent.change(unitSelect, { target: { value: "kg" } });
-    expect(unitSelect.value).toBe("kg");
-
-    fireEvent.click(within(dialog).getByRole("radio", { name: "Liquid" }));
-    expect(Array.from(unitSelect.options).map((option) => option.value)).toEqual(
-      ["", "ml", "L"],
-    );
-    expect(unitSelect.value).toBe("");
-  });
+      await waitFor(() =>
+        expect(rpcMock).toHaveBeenCalledWith("create_product", {
+          p_name: "Milk",
+          p_category: "food_kitchen",
+          p_dimension: dimension,
+          p_unit: expectedUnit,
+        }),
+      );
+      expect(rpcMock).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("submits create_product with exact parameter names, closes, and refreshes the list", async () => {
     mockProductsResult({ data: [], error: null });
@@ -283,13 +283,13 @@ describe("Add product form", () => {
     renderCategory();
     const dialog = await openAddForm();
 
-    fillAddForm(dialog, { name: "  Milk  ", dimension: "Liquid", unit: "L" });
+    fillAddForm(dialog, { name: "  Milk  ", dimension: "Liquid" });
 
     const created = product({
       id: "p-new",
       name: "Milk",
       dimension: "liquid",
-      unit: "L",
+      unit: "ml",
     });
     rpcMock.mockResolvedValue({ data: created, error: null });
     mockProductsResult({ data: [created], error: null });
@@ -301,7 +301,7 @@ describe("Add product form", () => {
         p_name: "Milk",
         p_category: "food_kitchen",
         p_dimension: "liquid",
-        p_unit: "L",
+        p_unit: "ml",
       }),
     );
     expect(rpcMock).toHaveBeenCalledTimes(1);
@@ -321,7 +321,7 @@ describe("Add product form", () => {
     renderCategory();
     const dialog = await openAddForm();
 
-    fillAddForm(dialog, { name: "Milk", dimension: "Mass", unit: "g" });
+    fillAddForm(dialog, { name: "Milk", dimension: "Mass" });
     rpcMock.mockResolvedValue({
       data: null,
       error: {
@@ -350,7 +350,6 @@ describe("Add product form", () => {
     fillAddForm(dialog, {
       name: "😀".repeat(41),
       dimension: "Count",
-      unit: "units",
     });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Save product" }));
@@ -370,7 +369,7 @@ describe("Add product form", () => {
     renderCategory();
     const dialog = await openAddForm();
 
-    fillAddForm(dialog, { name: "Milk", dimension: "Mass", unit: "g" });
+    fillAddForm(dialog, { name: "Milk", dimension: "Mass" });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
 

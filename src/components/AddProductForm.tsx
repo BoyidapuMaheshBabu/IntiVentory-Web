@@ -8,7 +8,6 @@ type Dimension = "mass" | "liquid" | "count";
 type FormErrors = {
   name?: string;
   dimension?: string;
-  unit?: string;
   form?: string;
 };
 
@@ -30,10 +29,10 @@ const DIMENSION_OPTIONS: { value: Dimension; label: string }[] = [
   { value: "count", label: "Count" },
 ];
 
-const UNITS_BY_DIMENSION: Record<Dimension, readonly string[]> = {
-  mass: ["g", "kg"],
-  liquid: ["ml", "L"],
-  count: ["units"],
+const BASE_UNIT_BY_DIMENSION: Record<Dimension, string> = {
+  mass: "g",
+  liquid: "ml",
+  count: "units",
 };
 
 const graphemeSegmenter =
@@ -57,12 +56,9 @@ export function AddProductForm({
 }: AddProductFormProps) {
   const [name, setName] = useState("");
   const [dimension, setDimension] = useState<Dimension | "">("");
-  const [unit, setUnit] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
-
-  const unitOptions = dimension ? UNITS_BY_DIMENSION[dimension] : [];
 
   useEffect(() => {
     nameInputRef.current?.focus();
@@ -104,11 +100,7 @@ export function AddProductForm({
 
   function handleDimensionChange(nextDimension: Dimension) {
     setDimension(nextDimension);
-    setUnit((currentUnit) =>
-      UNITS_BY_DIMENSION[nextDimension].includes(currentUnit) ? currentUnit : "",
-    );
     clearError("dimension");
-    clearError("unit");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -127,17 +119,9 @@ export function AddProductForm({
 
     if (!dimension) {
       nextErrors.dimension = "Choose a dimension.";
-    } else if (!unit || !UNITS_BY_DIMENSION[dimension].includes(unit)) {
-      nextErrors.unit = "Choose a unit.";
     }
 
-    if (
-      !trimmedName ||
-      nameLength > MAX_NAME_GRAPHEMES ||
-      !dimension ||
-      !unit ||
-      !UNITS_BY_DIMENSION[dimension].includes(unit)
-    ) {
+    if (!trimmedName || nameLength > MAX_NAME_GRAPHEMES || !dimension) {
       setErrors(nextErrors);
       return;
     }
@@ -156,7 +140,7 @@ export function AddProductForm({
         p_name: trimmedName,
         p_category: categorySlug,
         p_dimension: dimension,
-        p_unit: unit,
+        p_unit: BASE_UNIT_BY_DIMENSION[dimension],
       });
 
       if (error) {
@@ -270,33 +254,6 @@ export function AddProductForm({
               <p className="field-hint field-hint-error">{errors.dimension}</p>
             )}
           </fieldset>
-
-          <div className="field-group">
-            <label htmlFor="product-unit">Unit</label>
-            <select
-              id="product-unit"
-              name="product-unit"
-              value={unit}
-              onChange={(event) => {
-                setUnit(event.target.value);
-                clearError("unit");
-                clearError("form");
-              }}
-              disabled={!dimension || submitting}
-            >
-              <option value="">
-                {dimension ? "Select a unit" : "Select a dimension first"}
-              </option>
-              {unitOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            {errors.unit && (
-              <p className="field-hint field-hint-error">{errors.unit}</p>
-            )}
-          </div>
 
           {errors.form && (
             <p className="form-error" role="alert">
