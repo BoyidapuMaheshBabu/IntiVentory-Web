@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+import { StockActionForm } from "../components/StockActionForm";
+import type { StockActionMode } from "../components/StockActionForm";
 import { getCategory } from "../lib/categories";
 import { formatDateTime, formatINR } from "../lib/format";
 import { formatStock } from "../lib/formatQuantity";
@@ -22,12 +24,6 @@ const DIMENSION_LABELS: Record<string, string> = {
   count: "Count",
 };
 
-const BASE_UNIT_BY_DIMENSION: Record<string, string> = {
-  mass: "g",
-  liquid: "ml",
-  count: "units",
-};
-
 type HistoryFilter = "all" | "purchase" | "consume";
 
 const HISTORY_FILTERS: { value: HistoryFilter; label: string }[] = [
@@ -41,6 +37,16 @@ export function ProductDetail() {
   const [state, setState] = useState<DetailState>({ status: "loading" });
   const [reloadToken, setReloadToken] = useState(0);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
+  const [activeAction, setActiveAction] = useState<StockActionMode | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const loadedProductIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!actionNotice) return;
+
+    const timeout = window.setTimeout(() => setActionNotice(null), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [actionNotice]);
 
   useEffect(() => {
     if (!productId) {
@@ -56,7 +62,9 @@ export function ProductDetail() {
     }
 
     let cancelled = false;
-    setState({ status: "loading" });
+    if (loadedProductIdRef.current !== productId) {
+      setState({ status: "loading" });
+    }
 
     async function loadProduct(db: SupabaseClient, id: string) {
       try {
@@ -69,6 +77,7 @@ export function ProductDetail() {
         if (cancelled) return;
 
         if (productError) {
+          loadedProductIdRef.current = null;
           if (productError.code === "PGRST116") {
             setState({ status: "not-found" });
           } else {
@@ -78,6 +87,7 @@ export function ProductDetail() {
         }
 
         if (!productData) {
+          loadedProductIdRef.current = null;
           setState({ status: "not-found" });
           return;
         }
@@ -92,10 +102,12 @@ export function ProductDetail() {
         if (cancelled) return;
 
         if (activityError || !activityData) {
+          loadedProductIdRef.current = null;
           setState({ status: "error" });
           return;
         }
 
+        loadedProductIdRef.current = id;
         setState({
           status: "success",
           product,
@@ -103,6 +115,7 @@ export function ProductDetail() {
         });
       } catch {
         if (!cancelled) {
+          loadedProductIdRef.current = null;
           setState({ status: "error" });
         }
       }
@@ -159,8 +172,6 @@ export function ProductDetail() {
   const categoryName = category?.name ?? product.category;
   const dimensionLabel =
     DIMENSION_LABELS[product.dimension] ?? product.dimension;
-  const baseUnit =
-    BASE_UNIT_BY_DIMENSION[product.dimension] ?? product.dimension;
   const totalPurchasePaise = activities.reduce(
     (total, activity) =>
       activity.kind === "purchase"
@@ -178,6 +189,16 @@ export function ProductDetail() {
       : historyFilter === "consume"
         ? "No consume activity yet."
         : "No activity yet.";
+
+  function handleStockSuccess() {
+    if (!activeAction) return;
+
+    setActiveAction(null);
+    setActionNotice(
+      activeAction === "purchase" ? "Purchase recorded." : "Consume recorded.",
+    );
+    setReloadToken((value) => value + 1);
+  }
 
   return (
     <section className="product-detail" aria-labelledby="product-title">
@@ -202,12 +223,31 @@ export function ProductDetail() {
             <dt>Dimension</dt>
             <dd>{dimensionLabel}</dd>
           </div>
-          <div className="product-meta-item">
-            <dt>Base unit</dt>
-            <dd>{baseUnit}</dd>
-          </div>
         </dl>
       </header>
+
+      <div className="product-actions" role="group" aria-label="Stock actions">
+        <button
+          className="primary-button"
+          type="button"
+          onClick={() => setActiveAction("purchase")}
+        >
+          Purchase
+        </button>
+        <button
+          className="secondary-button"
+          type="button"
+          onClick={() => setActiveAction("consume")}
+        >
+          Consume
+        </button>
+      </div>
+
+      {actionNotice && (
+        <p className="product-action-notice" role="status">
+          {actionNotice}
+        </p>
+      )}
 
       <div className="product-summary">
         <section
@@ -309,6 +349,19 @@ export function ProductDetail() {
           </ul>
         )}
       </section>
+
+      {activeAction && (
+        <StockActionForm
+          product={{
+            id: product.id,
+            name: product.name,
+            dimension: product.dimension,
+          }}
+          mode={activeAction}
+          onClose={() => setActiveAction(null)}
+          onSuccess={handleStockSuccess}
+        />
+      )}
     </section>
   );
 }

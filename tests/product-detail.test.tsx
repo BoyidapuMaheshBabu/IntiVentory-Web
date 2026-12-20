@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useParams } from "react-router";
@@ -19,6 +20,7 @@ const {
   activitySelectMock,
   activityEqMock,
   activityOrderMock,
+  rpcMock,
 } = vi.hoisted(() => ({
   fromMock: vi.fn(),
   productSelectMock: vi.fn(),
@@ -27,11 +29,12 @@ const {
   activitySelectMock: vi.fn(),
   activityEqMock: vi.fn(),
   activityOrderMock: vi.fn(),
+  rpcMock: vi.fn(),
 }));
 
 vi.mock("../src/lib/supabase", () => ({
   isSupabaseConfigured: true,
-  supabase: { from: fromMock },
+  supabase: { from: fromMock, rpc: rpcMock },
 }));
 
 type ProductRow = {
@@ -166,6 +169,7 @@ beforeEach(() => {
   activitySelectMock.mockReset();
   activityEqMock.mockReset();
   activityOrderMock.mockReset();
+  rpcMock.mockReset();
 
   productSelectMock.mockReturnValue({ eq: productEqMock });
   productEqMock.mockReturnValue({ single: productSingleMock });
@@ -236,7 +240,7 @@ describe("Product detail screen", () => {
     );
   });
 
-  it("renders product identity with canonical category, dimension label, and base unit", async () => {
+  it("renders product identity with canonical category and dimension label, without a base unit badge", async () => {
     mockDetail(
       {
         data: product({
@@ -259,8 +263,9 @@ describe("Product detail screen", () => {
     expect(screen.getByText("Food & Kitchen")).toBeInTheDocument();
     expect(screen.getByText("Dimension")).toBeInTheDocument();
     expect(screen.getByText("Mass")).toBeInTheDocument();
-    expect(screen.getByText("Base unit")).toBeInTheDocument();
-    expect(screen.getByText("g")).toBeInTheDocument();
+    expect(screen.queryByText("Base unit")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Purchase" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Consume" })).toBeInTheDocument();
 
     expect(productSelectMock).toHaveBeenCalledWith("*");
     expect(productEqMock).toHaveBeenCalledWith("id", "p1");
@@ -709,6 +714,567 @@ describe("History filter", () => {
     expect(screen.getByText("2 kg")).toBeInTheDocument();
     expect(screen.getByText("₹170")).toBeInTheDocument();
     expect(fromMock).toHaveBeenCalledTimes(2);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Stock actions", () => {
+  async function openAction(name: "Purchase" | "Consume") {
+    fireEvent.click(screen.getByRole("button", { name }));
+
+    return screen.findByRole("dialog", {
+      name: name === "Purchase" ? "Purchase stock" : "Consume stock",
+    });
+  }
+
+  function fillField(
+    dialog: HTMLElement,
+    label: string,
+    value: string,
+  ) {
+    fireEvent.change(within(dialog).getByLabelText(label), {
+      target: { value },
+    });
+  }
+
+  it("shows Purchase and Consume buttons and removes the Base unit badge", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 500 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+
+    renderDetail();
+
+    expect(
+      await screen.findByRole("heading", { name: "Rice" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Purchase" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Consume" })).toBeInTheDocument();
+    expect(screen.queryByText("Base unit")).not.toBeInTheDocument();
+    expect(screen.getByText("Food & Kitchen")).toBeInTheDocument();
+    expect(screen.getByText("Mass")).toBeInTheDocument();
+  });
+
+  it("opens the Purchase form with product context, quantity, unit picker, and amount", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Purchase");
+
+    expect(within(dialog).getByText("Rice")).toBeInTheDocument();
+    expect(within(dialog).getByText("Mass")).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Quantity")).toHaveAttribute(
+      "type",
+      "number",
+    );
+    expect(within(dialog).getByLabelText("Quantity")).toHaveAttribute(
+      "step",
+      "any",
+    );
+    const unit = within(dialog).getByLabelText("Unit") as HTMLSelectElement;
+    expect(unit.tagName).toBe("SELECT");
+    expect(Array.from(unit.options).map((option) => option.value)).toEqual([
+      "g",
+      "kg",
+    ]);
+    expect(unit).toHaveValue("g");
+    expect(within(dialog).getByLabelText("Amount spent in ₹")).toHaveAttribute(
+      "step",
+      "0.01",
+    );
+  });
+
+  it("opens the Consume form without an amount field", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 500 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Consume");
+
+    expect(within(dialog).getByText("Rice")).toBeInTheDocument();
+    expect(within(dialog).getByText("Mass")).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Quantity")).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Unit")).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/amount/i)).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/Amount spent/i)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    {
+      dimension: "mass",
+      unit: "g",
+      label: "Mass",
+      expectedUnits: ["g", "kg"],
+      defaultUnit: "g",
+    },
+    {
+      dimension: "liquid",
+      unit: "ml",
+      label: "Liquid",
+      expectedUnits: ["ml", "L"],
+      defaultUnit: "ml",
+    },
+    {
+      dimension: "count",
+      unit: "units",
+      label: "Count",
+      expectedUnits: ["units"],
+      defaultUnit: "units",
+    },
+  ])(
+    "filters unit options for $dimension products and defaults to the base unit",
+    async ({ dimension, unit, label, expectedUnits, defaultUnit }) => {
+      mockDetail(
+        {
+          data: product({
+            id: "p1",
+            name: "Item",
+            dimension,
+            unit,
+            balance: 0,
+          }),
+          error: null,
+        },
+        { data: [], error: null },
+      );
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Item" });
+
+      const dialog = await openAction("Purchase");
+
+      expect(within(dialog).getByText(label)).toBeInTheDocument();
+      const select = within(dialog).getByLabelText("Unit") as HTMLSelectElement;
+      expect(Array.from(select.options).map((option) => option.value)).toEqual(
+        expectedUnits,
+      );
+      expect(select).toHaveValue(defaultUnit);
+    },
+  );
+
+  it.each([
+    { amount: "120.50", expectedPaise: 12050 },
+    { amount: "0", expectedPaise: 0 },
+  ])(
+    "submits add_purchase with exact parameters for ₹$amount",
+    async ({ amount, expectedPaise }) => {
+      mockDetail(
+        {
+          data: product({ id: "p1", name: "Rice", balance: 0 }),
+          error: null,
+        },
+        { data: [], error: null },
+      );
+      rpcMock.mockResolvedValue({ data: [], error: null });
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Rice" });
+
+      const dialog = await openAction("Purchase");
+      fillField(dialog, "Quantity", "2");
+      fillField(dialog, "Unit", "kg");
+      fillField(dialog, "Amount spent in ₹", amount);
+      fireEvent.click(
+        within(dialog).getByRole("button", { name: "Record purchase" }),
+      );
+
+      await waitFor(() =>
+        expect(rpcMock).toHaveBeenCalledWith("add_purchase", {
+          p_product_id: "p1",
+          p_quantity: 2,
+          p_unit: "kg",
+          p_amount_paise: expectedPaise,
+        }),
+      );
+      expect(rpcMock).toHaveBeenCalledTimes(1);
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+    },
+  );
+
+  it("submits consume with exact parameters and no amount parameter", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 1500 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+    rpcMock.mockResolvedValue({ data: [], error: null });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Consume");
+    fillField(dialog, "Quantity", "500");
+    fillField(dialog, "Unit", "g");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record consumption" }),
+    );
+
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith("consume", {
+        p_product_id: "p1",
+        p_quantity: 500,
+        p_unit: "g",
+      }),
+    );
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(rpcMock.mock.calls[0][1]).not.toHaveProperty("p_amount_paise");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it.each([
+    {
+      action: "Purchase" as const,
+      submitLabel: "Record purchase",
+      quantity: "0",
+    },
+    {
+      action: "Consume" as const,
+      submitLabel: "Record consumption",
+      quantity: "-1",
+    },
+  ])(
+    "rejects quantity <= 0 on $action without calling the RPC",
+    async ({ action, submitLabel, quantity }) => {
+      mockDetail(
+        {
+          data: product({ id: "p1", name: "Rice", balance: 500 }),
+          error: null,
+        },
+        { data: [], error: null },
+      );
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Rice" });
+
+      const dialog = await openAction(action);
+      fillField(dialog, "Quantity", quantity);
+      if (action === "Purchase") {
+        fillField(dialog, "Amount spent in ₹", "10");
+      }
+      fireEvent.click(within(dialog).getByRole("button", { name: submitLabel }));
+
+      expect(
+        within(dialog).getByText("Quantity must be greater than zero."),
+      ).toBeInTheDocument();
+      expect(rpcMock).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    },
+  );
+
+  it("rejects fractional base quantities and does not call the RPC", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Purchase");
+    fillField(dialog, "Quantity", "0.5");
+    fillField(dialog, "Amount spent in ₹", "10");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record purchase" }),
+    );
+
+    expect(
+      within(dialog).getByText(
+        "Quantity cannot be represented in base units.",
+      ),
+    ).toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("accepts 0.5 kg and sends 0.5 with unit kg", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+    rpcMock.mockResolvedValue({ data: [], error: null });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Purchase");
+    fillField(dialog, "Quantity", "0.5");
+    fillField(dialog, "Unit", "kg");
+    fillField(dialog, "Amount spent in ₹", "10");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record purchase" }),
+    );
+
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith("add_purchase", {
+        p_product_id: "p1",
+        p_quantity: 0.5,
+        p_unit: "kg",
+        p_amount_paise: 1000,
+      }),
+    );
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      amount: "-1",
+      message: "Amount must be zero or more.",
+    },
+    {
+      amount: "10.999",
+      message: "Enter an amount with up to 2 decimal places.",
+    },
+  ])(
+    "rejects invalid purchase amount $amount without calling the RPC",
+    async ({ amount, message }) => {
+      mockDetail(
+        {
+          data: product({ id: "p1", name: "Rice", balance: 0 }),
+          error: null,
+        },
+        { data: [], error: null },
+      );
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Rice" });
+
+      const dialog = await openAction("Purchase");
+      fillField(dialog, "Quantity", "1");
+      fillField(dialog, "Amount spent in ₹", amount);
+      fireEvent.click(
+        within(dialog).getByRole("button", { name: "Record purchase" }),
+      );
+
+      expect(within(dialog).getByText(message)).toBeInTheDocument();
+      expect(rpcMock).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    },
+  );
+
+  it("accepts a ₹0 purchase amount and sends 0 paise", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+    rpcMock.mockResolvedValue({ data: [], error: null });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Purchase");
+    fillField(dialog, "Quantity", "1");
+    fillField(dialog, "Amount spent in ₹", "0");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record purchase" }),
+    );
+
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith("add_purchase", {
+        p_product_id: "p1",
+        p_quantity: 1,
+        p_unit: "g",
+        p_amount_paise: 0,
+      }),
+    );
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a red insufficient-stock alert on consume and leaves stock and form unchanged", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 1500 }),
+        error: null,
+      },
+      {
+        data: [
+          activity({
+            id: "a1",
+            kind: "purchase",
+            quantity_base: 1500,
+            amount_paise: 50000,
+          }),
+        ],
+        error: null,
+      },
+    );
+    rpcMock.mockResolvedValue({
+      data: null,
+      error: { message: "insufficient stock" },
+    });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+    expect(screen.getByText("1.5 kg")).toBeInTheDocument();
+
+    const dialog = await openAction("Consume");
+    fillField(dialog, "Quantity", "9999");
+    fillField(dialog, "Unit", "kg");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record consumption" }),
+    );
+
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(1));
+    const alert = await within(dialog).findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "Not enough stock available to consume this quantity.",
+    );
+    expect(alert).toHaveClass("stock-action-insufficient");
+    expect(screen.getByRole("dialog", { name: "Consume stock" })).toBeInTheDocument();
+    expect(screen.getByText("1.5 kg")).toBeInTheDocument();
+    expect(screen.queryByText("Consume recorded.")).not.toBeInTheDocument();
+    expect(productSingleMock).toHaveBeenCalledTimes(1);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a visible error and keeps the form open when the purchase RPC fails", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+    rpcMock.mockResolvedValue({
+      data: null,
+      error: { message: "network unavailable" },
+    });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Purchase");
+    fillField(dialog, "Quantity", "1");
+    fillField(dialog, "Amount spent in ₹", "10");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record purchase" }),
+    );
+
+    const alert = await within(dialog).findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "We couldn’t record this purchase. Please try again.",
+    );
+    expect(alert).not.toHaveClass("stock-action-insufficient");
+    expect(screen.getByRole("dialog", { name: "Purchase stock" })).toBeInTheDocument();
+    expect(productSingleMock).toHaveBeenCalledTimes(1);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the form, confirms success, and refreshes product and history after purchase", async () => {
+    productSingleMock
+      .mockResolvedValueOnce({
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: product({ id: "p1", name: "Rice", balance: 2000 }),
+        error: null,
+      });
+    activityOrderMock
+      .mockResolvedValueOnce({ data: [], error: null })
+      .mockResolvedValueOnce({
+        data: [
+          activity({
+            id: "a1",
+            kind: "purchase",
+            quantity_base: 2000,
+            unit_entered: "kg",
+            amount_paise: 50000,
+            created_at: "2026-12-21T10:00:00+05:30",
+          }),
+        ],
+        error: null,
+      });
+    rpcMock.mockResolvedValue({ data: [], error: null });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+    expect(screen.getByText("No activity yet.")).toBeInTheDocument();
+
+    const dialog = await openAction("Purchase");
+    fillField(dialog, "Quantity", "2");
+    fillField(dialog, "Unit", "kg");
+    fillField(dialog, "Amount spent in ₹", "500");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Record purchase" }),
+    );
+
+    await waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText("Purchase recorded.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    expect(await screen.findByText("2 kg")).toBeInTheDocument();
+    const stockCard = screen.getByText("Current stock").closest("section");
+    expect(stockCard).not.toBeNull();
+    expect(within(stockCard as HTMLElement).getByText("2 kg")).toBeInTheDocument();
+
+    const spendingCard = screen
+      .getByText("Total purchase spending")
+      .closest("section");
+    expect(spendingCard).not.toBeNull();
+    expect(
+      within(spendingCard as HTMLElement).getByText("₹500"),
+    ).toBeInTheDocument();
+
+    const list = screen.getByRole("list", { name: "Activity history" });
+    expect(within(list).getByText("+2 kg")).toBeInTheDocument();
+    expect(within(list).getByText("₹500")).toBeInTheDocument();
+    expect(productSingleMock).toHaveBeenCalledTimes(2);
+    expect(activityOrderMock).toHaveBeenCalledTimes(2);
+    expect(fromMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("closes the form without calling the RPC when Cancel is clicked", async () => {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", balance: 0 }),
+        error: null,
+      },
+      { data: [], error: null },
+    );
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const dialog = await openAction("Purchase");
+    fillField(dialog, "Quantity", "1");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(productSingleMock).toHaveBeenCalledTimes(1);
     expect(activityOrderMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -1786,3 +1786,55 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .product-summary-card { padding: 20px 22px; }
   .product-missing { padding: 32px 28px; }
 }
+
+/* Stock actions and forms */
+
+.product-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.product-actions .primary-button,
+.product-actions .secondary-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.product-action-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-sage);
+  border-radius: 10px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.stock-action-form {
+  display: grid;
+  gap: 16px;
+}
+
+.stock-action-context {
+  display: grid;
+  gap: 12px;
+}
+
+.stock-action-quantity-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: start;
+}
+
+.stock-action-insufficient {
+  border-color: var(--color-error);
+  border-left: 4px solid var(--color-error);
+  font-weight: 700;
+}
