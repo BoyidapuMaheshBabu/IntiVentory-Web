@@ -80,6 +80,23 @@ function mockPendingProducts() {
   return { select, categoryEq, archivedEq, order };
 }
 
+function mockProductsByArchive(results: {
+  active: ProductsResult;
+  archived: ProductsResult;
+}) {
+  const activeOrder = vi.fn().mockResolvedValue(results.active);
+  const archivedOrder = vi.fn().mockResolvedValue(results.archived);
+  const archivedEq = vi.fn((_column: string, archived: boolean) => ({
+    order: archived ? archivedOrder : activeOrder,
+  }));
+  const categoryEq = vi.fn(() => ({ eq: archivedEq }));
+  const select = vi.fn(() => ({ eq: categoryEq }));
+
+  fromMock.mockReturnValue({ select });
+
+  return { select, categoryEq, archivedEq, activeOrder, archivedOrder };
+}
+
 function ProductProbe() {
   const { productId } = useParams<{ productId: string }>();
 
@@ -376,5 +393,150 @@ describe("Add product form", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(rpcMock).not.toHaveBeenCalled();
     expect(fromMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Category archived toggle", () => {
+  it("defaults to the Active view and queries is_archived=false", async () => {
+    const query = mockProductsByArchive({
+      active: {
+        data: [product({ id: "p1", name: "Rice" })],
+        error: null,
+      },
+      archived: { data: [], error: null },
+    });
+
+    renderCategory();
+
+    expect(await screen.findByText("Rice")).toBeInTheDocument();
+    expect(query.archivedEq).toHaveBeenCalledWith("is_archived", false);
+    expect(query.archivedEq).not.toHaveBeenCalledWith("is_archived", true);
+    expect(screen.getByRole("button", { name: "Active" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Archived" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(
+      screen.getByRole("button", { name: "Add product" }),
+    ).toBeInTheDocument();
+  });
+
+  it("queries is_archived=true and renders only archived products after switching to Archived", async () => {
+    const query = mockProductsByArchive({
+      active: {
+        data: [product({ id: "p1", name: "Rice" })],
+        error: null,
+      },
+      archived: {
+        data: [
+          product({ id: "p2", name: "Sugar", is_archived: true }),
+        ],
+        error: null,
+      },
+    });
+
+    renderCategory();
+    await screen.findByText("Rice");
+
+    fireEvent.click(screen.getByRole("button", { name: "Archived" }));
+
+    expect(await screen.findByText("Sugar")).toBeInTheDocument();
+    expect(screen.queryByText("Rice")).not.toBeInTheDocument();
+    expect(query.archivedEq).toHaveBeenCalledWith("is_archived", true);
+    expect(screen.getByRole("button", { name: "Archived" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Active" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("shows an Archived badge on archived product rows", async () => {
+    mockProductsByArchive({
+      active: {
+        data: [product({ id: "p1", name: "Rice" })],
+        error: null,
+      },
+      archived: {
+        data: [
+          product({ id: "p2", name: "Sugar", is_archived: true }),
+        ],
+        error: null,
+      },
+    });
+
+    renderCategory();
+    await screen.findByText("Rice");
+
+    fireEvent.click(screen.getByRole("button", { name: "Archived" }));
+
+    const list = await screen.findByRole("list", { name: "Products" });
+    expect(within(list).getByText("Sugar")).toBeInTheDocument();
+    expect(within(list).getByText("Archived")).toHaveClass("archived-badge");
+    expect(within(list).queryByText("Rice")).not.toBeInTheDocument();
+  });
+
+  it("shows the empty archived state without an Add button", async () => {
+    mockProductsByArchive({
+      active: {
+        data: [product({ id: "p1", name: "Rice" })],
+        error: null,
+      },
+      archived: { data: [], error: null },
+    });
+
+    renderCategory();
+    await screen.findByText("Rice");
+
+    fireEvent.click(screen.getByRole("button", { name: "Archived" }));
+
+    expect(await screen.findByText("No archived products.")).toBeInTheDocument();
+    expect(
+      screen.queryByText("No products yet. Add your first product."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add product" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Add your first product" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides the Add product button while Archived is active and restores it on Active", async () => {
+    mockProductsByArchive({
+      active: {
+        data: [product({ id: "p1", name: "Rice" })],
+        error: null,
+      },
+      archived: {
+        data: [
+          product({ id: "p2", name: "Sugar", is_archived: true }),
+        ],
+        error: null,
+      },
+    });
+
+    renderCategory();
+    await screen.findByText("Rice");
+    expect(
+      screen.getByRole("button", { name: "Add product" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Archived" }));
+    await screen.findByText("Sugar");
+    expect(
+      screen.queryByRole("button", { name: "Add product" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Active" }));
+    await screen.findByText("Rice");
+    expect(
+      screen.getByRole("button", { name: "Add product" }),
+    ).toBeInTheDocument();
   });
 });

@@ -1278,3 +1278,282 @@ describe("Stock actions", () => {
     expect(activityOrderMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Product lifecycle", () => {
+  function mockProduct(
+    overrides: Partial<ProductRow> = {},
+    activities: ActivityRow[] = [],
+  ) {
+    mockDetail(
+      {
+        data: product({ id: "p1", name: "Rice", ...overrides }),
+        error: null,
+      },
+      { data: activities, error: null },
+    );
+  }
+
+  it("shows Archive and Delete for an active product and no Restore", async () => {
+    mockProduct();
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    expect(screen.getByRole("button", { name: "Archive" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Restore" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Archived")).not.toBeInTheDocument();
+  });
+
+  it("shows Restore and Delete with an Archived badge for an archived product", async () => {
+    mockProduct({ is_archived: true, balance: 500 });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    expect(screen.getByText("Archived")).toHaveClass("archived-badge");
+    expect(screen.getByRole("button", { name: "Restore" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Archive" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("500 g")).toBeInTheDocument();
+    expect(screen.getByText("No activity yet.")).toBeInTheDocument();
+  });
+
+  it("disables Delete with a hint and does not call the RPC when history exists", async () => {
+    mockProduct({}, [
+      activity({
+        id: "a1",
+        kind: "purchase",
+        quantity_base: 1000,
+        amount_paise: 5000,
+      }),
+    ]);
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
+    expect(deleteButton).toBeDisabled();
+    expect(
+      screen.getByText("Cannot delete — this product has activity history."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(deleteButton);
+
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("enables Delete when the product has zero activities", async () => {
+    mockProduct();
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
+    expect(
+      screen.queryByText("Cannot delete — this product has activity history."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the archive confirmation and calls archive_product with the exact parameter on confirm", async () => {
+    mockProduct();
+    rpcMock.mockResolvedValue({
+      data: product({ id: "p1", name: "Rice", is_archived: true }),
+      error: null,
+    });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Archive product",
+    });
+    expect(
+      within(dialog).getByText(
+        "Archive this product? It will be hidden from the active list but its history stays intact. You can restore it later.",
+      ),
+    ).toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
+
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith("archive_product", {
+        p_product_id: "p1",
+      }),
+    );
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the archive confirmation without calling the RPC when Cancel is clicked", async () => {
+    mockProduct();
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Archive product",
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Rice" })).toBeInTheDocument();
+  });
+
+  it("calls restore_product directly without a confirmation and refreshes the detail", async () => {
+    productSingleMock
+      .mockResolvedValueOnce({
+        data: product({ id: "p1", name: "Rice", is_archived: true }),
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: product({ id: "p1", name: "Rice", is_archived: false }),
+        error: null,
+      });
+    activityOrderMock.mockResolvedValue({ data: [], error: null });
+    rpcMock.mockResolvedValue({
+      data: product({ id: "p1", name: "Rice", is_archived: false }),
+      error: null,
+    });
+
+    renderDetail();
+    await screen.findByText("Archived");
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith("restore_product", {
+        p_product_id: "p1",
+      }),
+    );
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+
+    await waitFor(() =>
+      expect(screen.queryByText("Archived")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("button", { name: "Archive" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Restore" }),
+    ).not.toBeInTheDocument();
+    expect(productSingleMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens the delete confirmation and calls delete_product_if_empty on confirm", async () => {
+    mockProduct();
+    rpcMock.mockResolvedValue({ data: null, error: null });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Delete product",
+    });
+    expect(
+      within(dialog).getByText(
+        "Delete this product permanently? This cannot be undone.",
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() =>
+      expect(rpcMock).toHaveBeenCalledWith("delete_product_if_empty", {
+        p_product_id: "p1",
+      }),
+    );
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the delete confirmation without calling the RPC when Cancel is clicked", async () => {
+    mockProduct();
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Delete product",
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Rice" })).toBeInTheDocument();
+  });
+
+  it("navigates to the category route after a successful archive", async () => {
+    mockProduct();
+    rpcMock.mockResolvedValue({
+      data: product({ id: "p1", name: "Rice", is_archived: true }),
+      error: null,
+    });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Archive product",
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
+
+    expect(await screen.findByText("Category food_kitchen")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Rice" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("navigates to the category route after a successful delete", async () => {
+    mockProduct();
+    rpcMock.mockResolvedValue({ data: null, error: null });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Delete product",
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    expect(await screen.findByText("Category food_kitchen")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Rice" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a visible error near the actions and stays on the detail screen when a lifecycle RPC fails", async () => {
+    mockProduct();
+    rpcMock.mockResolvedValue({
+      data: null,
+      error: { message: "network unavailable" },
+    });
+
+    renderDetail();
+    await screen.findByRole("heading", { name: "Rice" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Archive product",
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "We couldn’t archive this product. Please try again.",
+    );
+    expect(screen.getByRole("heading", { name: "Rice" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(productSingleMock).toHaveBeenCalledTimes(1);
+    expect(activityOrderMock).toHaveBeenCalledTimes(1);
+  });
+});

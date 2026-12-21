@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { StockActionForm } from "../components/StockActionForm";
 import type { StockActionMode } from "../components/StockActionForm";
 import { getCategory } from "../lib/categories";
@@ -32,13 +33,29 @@ const HISTORY_FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: "consume", label: "Consumes" },
 ];
 
+type LifecycleDialog = "archive" | "delete";
+
+const ARCHIVE_ERROR_MESSAGE =
+  "We couldn’t archive this product. Please try again.";
+const RESTORE_ERROR_MESSAGE =
+  "We couldn’t restore this product. Please try again.";
+const DELETE_ERROR_MESSAGE =
+  "We couldn’t delete this product. Please try again.";
+const DELETE_HISTORY_MESSAGE =
+  "Cannot delete — this product has activity history.";
+
 export function ProductDetail() {
   const { productId } = useParams<{ productId: string }>();
+  const navigate = useNavigate();
   const [state, setState] = useState<DetailState>({ status: "loading" });
   const [reloadToken, setReloadToken] = useState(0);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [activeAction, setActiveAction] = useState<StockActionMode | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [lifecycleDialog, setLifecycleDialog] =
+    useState<LifecycleDialog | null>(null);
+  const [lifecycleBusy, setLifecycleBusy] = useState(false);
+  const [lifecycleError, setLifecycleError] = useState<string | null>(null);
   const loadedProductIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -189,6 +206,7 @@ export function ProductDetail() {
       : historyFilter === "consume"
         ? "No consume activity yet."
         : "No activity yet.";
+  const canDelete = activities.length === 0;
 
   function handleStockSuccess() {
     if (!activeAction) return;
@@ -198,6 +216,100 @@ export function ProductDetail() {
       activeAction === "purchase" ? "Purchase recorded." : "Consume recorded.",
     );
     setReloadToken((value) => value + 1);
+  }
+
+  function openLifecycleDialog(dialog: LifecycleDialog) {
+    if (lifecycleBusy) return;
+
+    setLifecycleError(null);
+    setLifecycleDialog(dialog);
+  }
+
+  function closeLifecycleDialog() {
+    if (lifecycleBusy) return;
+
+    setLifecycleDialog(null);
+  }
+
+  async function handleArchiveConfirm() {
+    if (!supabase || lifecycleBusy) return;
+
+    setLifecycleBusy(true);
+    setLifecycleError(null);
+
+    try {
+      const { error } = await supabase.rpc("archive_product", {
+        p_product_id: product.id,
+      });
+
+      if (error) {
+        setLifecycleError(ARCHIVE_ERROR_MESSAGE);
+        setLifecycleBusy(false);
+        setLifecycleDialog(null);
+        return;
+      }
+
+      navigate(`/category/${product.category}`);
+    } catch {
+      setLifecycleError(ARCHIVE_ERROR_MESSAGE);
+      setLifecycleBusy(false);
+      setLifecycleDialog(null);
+    }
+  }
+
+  async function handleRestore() {
+    if (!supabase || lifecycleBusy) return;
+
+    setLifecycleBusy(true);
+    setLifecycleError(null);
+
+    try {
+      const { error } = await supabase.rpc("restore_product", {
+        p_product_id: product.id,
+      });
+
+      if (error) {
+        setLifecycleError(RESTORE_ERROR_MESSAGE);
+        setLifecycleBusy(false);
+        return;
+      }
+
+      setLifecycleBusy(false);
+      setReloadToken((value) => value + 1);
+    } catch {
+      setLifecycleError(RESTORE_ERROR_MESSAGE);
+      setLifecycleBusy(false);
+    }
+  }
+
+  async function handleDeleteConfirm() {
+    if (!supabase || lifecycleBusy || !canDelete) return;
+
+    setLifecycleBusy(true);
+    setLifecycleError(null);
+
+    try {
+      const { error } = await supabase.rpc("delete_product_if_empty", {
+        p_product_id: product.id,
+      });
+
+      if (error) {
+        setLifecycleError(
+          error.message.includes("activity history")
+            ? DELETE_HISTORY_MESSAGE
+            : DELETE_ERROR_MESSAGE,
+        );
+        setLifecycleBusy(false);
+        setLifecycleDialog(null);
+        return;
+      }
+
+      navigate(`/category/${product.category}`);
+    } catch {
+      setLifecycleError(DELETE_ERROR_MESSAGE);
+      setLifecycleBusy(false);
+      setLifecycleDialog(null);
+    }
   }
 
   return (
@@ -211,9 +323,14 @@ export function ProductDetail() {
 
       <header className="product-heading">
         <p className="category-eyebrow">Product</p>
-        <h1 className="product-title" id="product-title">
-          {product.name}
-        </h1>
+        <div className="product-title-row">
+          <h1 className="product-title" id="product-title">
+            {product.name}
+          </h1>
+          {product.is_archived && (
+            <span className="archived-badge">Archived</span>
+          )}
+        </div>
         <dl className="product-meta">
           <div className="product-meta-item">
             <dt>Category</dt>
@@ -246,6 +363,53 @@ export function ProductDetail() {
       {actionNotice && (
         <p className="product-action-notice" role="status">
           {actionNotice}
+        </p>
+      )}
+
+      <div
+        className="product-lifecycle"
+        role="group"
+        aria-label="Product lifecycle"
+      >
+        {product.is_archived ? (
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={handleRestore}
+            disabled={lifecycleBusy}
+          >
+            {lifecycleBusy ? "Restoring…" : "Restore"}
+          </button>
+        ) : (
+          <button
+            className="secondary-button"
+            type="button"
+            onClick={() => openLifecycleDialog("archive")}
+            disabled={lifecycleBusy}
+          >
+            Archive
+          </button>
+        )}
+        <button
+          className="secondary-button lifecycle-delete"
+          type="button"
+          onClick={() => openLifecycleDialog("delete")}
+          disabled={!canDelete || lifecycleBusy}
+          aria-describedby={canDelete ? undefined : "product-delete-hint"}
+        >
+          Delete
+        </button>
+      </div>
+
+      {!canDelete && (
+        <p className="product-lifecycle-hint" id="product-delete-hint">
+          {DELETE_HISTORY_MESSAGE}
+        </p>
+      )}
+
+      {lifecycleError && (
+        <p className="form-error" role="alert">
+          {lifecycleError}
         </p>
       )}
 
@@ -360,6 +524,29 @@ export function ProductDetail() {
           mode={activeAction}
           onClose={() => setActiveAction(null)}
           onSuccess={handleStockSuccess}
+        />
+      )}
+
+      {lifecycleDialog === "archive" && (
+        <ConfirmDialog
+          title="Archive product"
+          message="Archive this product? It will be hidden from the active list but its history stays intact. You can restore it later."
+          confirmLabel="Archive"
+          busy={lifecycleBusy}
+          onConfirm={handleArchiveConfirm}
+          onCancel={closeLifecycleDialog}
+        />
+      )}
+
+      {lifecycleDialog === "delete" && (
+        <ConfirmDialog
+          title="Delete product"
+          message="Delete this product permanently? This cannot be undone."
+          confirmLabel="Delete"
+          tone="danger"
+          busy={lifecycleBusy}
+          onConfirm={handleDeleteConfirm}
+          onCancel={closeLifecycleDialog}
         />
       )}
     </section>
