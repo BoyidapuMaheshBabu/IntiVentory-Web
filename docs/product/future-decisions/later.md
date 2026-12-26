@@ -7,7 +7,7 @@
 Before public production use, define and verify:
 - User data export and backup expectations.
 - Account deletion behavior and associated data-retention rules.
-- Account recovery and support expectations.
+- Support and recovery expectations beyond the existing self-service password-reset/recovery flow.
 
 These lifecycle responsibilities should be addressed before inviting broader real-world use, but they do not need to expand the first inventory workflow.
 
