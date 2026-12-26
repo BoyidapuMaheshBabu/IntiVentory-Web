@@ -18,7 +18,10 @@ docs/
 │   ├── product-baseline.md
 │   └── money-management.md
 ├── development/
-│   └── working-approach.md
+│   ├── working-approach.md
+│   └── screenshots/
+│       ├── phase-09-stock-operations/
+│       └── phase-10-product-lifecycle/
 ├── architecture/
 │   └── system-design.md
 ├── design/
@@ -32,7 +35,9 @@ docs/
 │   ├── deployment.md
 │   └── environments.md
 ├── quality/
-│   └── test-strategy.md
+│   ├── test-strategy.md
+│   └── verification/
+│       └── README.md
 └── assets/
     ├── intiventory-app-icon.svg
     └── intiventory-logo.svg
@@ -42,15 +47,20 @@ docs/
 
 | Document | Responsibility |
 |---|---|
-| [Product Requirements Document](product/PRD.md) | **Single authoritative source** for the focused V1 product scope, approved behavior, validation, and implementation boundary |
-| [V1 Decision Status](product/open-questions.md) | Confirms the current V1 decision baseline and identifies engineering topics that need technical design, not new product features |
+| [Product Requirements Document](product/PRD.md) | **Single authoritative source** for the focused V1 product scope, approved behavior, validation, and implementation/verification status summary |
+| [V1 Decision Status](product/open-questions.md) | Confirms the current V1 decision baseline; technical design topics are implemented and verification pending |
 | [Future-version decisions](product/future-decisions/README.md) | Deferred product ideas and previously open questions grouped under provisional future-version buckets |
 | [PRODUCT.md](../PRODUCT.md) | Concise product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
-| [Cross-platform product baseline](product/product-baseline.md) | Dated context about the separate Android and Web applications, their verified status, and cross-platform boundaries |
-| [Purchase Spending notes](product/money-management.md) | Future-version concept for detailed spending analytics; current V1 includes only the Home monthly total |
-| [System design](architecture/system-design.md) | Current technical implementation and future architecture boundaries |
-| [API and integration notes](api/contracts.md) | Inventory integration boundaries, including the deferred barcode-scanning and external product-lookup direction |
-| [Design references](design/README.md) | Visual references and their approval/implementation status; they do not override product behavior |
+| [Cross-platform product baseline](product/product-baseline.md) | Dated cross-platform snapshot with a Web baseline note; current Web status is tracked from the PRD and verification plan |
+| [Purchase Spending notes](product/money-management.md) | Future-version concept for detailed spending analytics; V1 includes only the Home monthly purchase-spending total |
+| [System design](architecture/system-design.md) | Implemented React/Supabase architecture, data model, RPCs, and verification boundaries |
+| [API and integration notes](api/contracts.md) | Implemented Supabase table, auth, and RPC contracts plus deferred integrations |
+| [Design references](design/README.md) | Visual references and design-review screenshot locations; design captures are not verification evidence |
+| [Authentication and secret handling](security/authentication.md) | Local configuration, browser-key rules, implemented auth boundary, and verification-pending security topics |
+| [Test strategy](quality/test-strategy.md) | Existing Vitest suite inventory, coverage gaps, and V1 test priorities |
+| [V1 Verification & Validation Lifecycle](quality/verification/README.md) | Planning-only V&V lifecycle (Phases 00–07), test IDs/record format, evidence rules; not executed |
+| [Environment guide](operations/environments.md) | Local, preview, and production environment expectations |
+| [Deployment notes](operations/deployment.md) | Hosting status and deployment requirements |
 | [Owner-led working approach](development/working-approach.md) | Three-party roles, phase branches, implementation, screenshot-based design review in the PR, verification, and approval gates |
 | [AGENTS.md](../AGENTS.md) | Coding-agent rules, including the requirement to follow the PRD |
 
@@ -74,4 +84,4 @@ These are reused as-is. Do not generate or substitute a different logo. Any futu
 
 ## Working Principle
 
-Keep technical documentation synchronized with the code that actually exists. Keep the Web PRD as the single product requirements authority. Use GitHub Issues for actionable work, Pull Requests for reviewed changes, and the Product HQ Project for cross-repository coordination.
+Keep technical documentation synchronized with the code that actually exists. Keep the Web PRD as the single product requirements authority. Separate **Implemented** work from **Verified** outcomes; verification results require executed evidence recorded through the [V&V lifecycle](quality/verification/README.md). Use GitHub Issues for actionable work, Pull Requests for reviewed changes, and the Product HQ Project for cross-repository coordination.

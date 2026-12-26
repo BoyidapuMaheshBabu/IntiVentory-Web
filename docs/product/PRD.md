@@ -4,10 +4,11 @@
 **Document:** Product Requirements Document (PRD)  
 **Owner:** Mahesh  
 **V1 scope baseline updated:** 2026-12-16  
-**Status:** Owner-directed V1 scope baseline; technical design and phase planning remain subject to review  
+**Implementation and verification status updated:** 2026-12-26  
+**Status:** Owner-directed V1 scope baseline; V1 feature implementation is present in the repository and verification is planned but not executed  
 **Authority:** This is the single authoritative product-requirements document for IntiVentory Web.
 
-> This PRD records the owner-approved V1 scope and product behavior. It does not claim that inventory workflows are already implemented. Features explicitly deferred to later versions are not V1 requirements and must not enter the first implementation plan.
+> This PRD records the owner-approved V1 scope and product behavior. It does not claim that any requirement is verified. Implementation and verification status are tracked separately in Section 14 and the [V1 Verification & Validation Lifecycle](../quality/verification/README.md); product requirements here are not verification evidence. Features explicitly deferred to later versions are not V1 requirements and must not enter the first implementation plan.
 
 ---
 
@@ -132,7 +133,7 @@ The product is created separately from a stock purchase. Creating a product esta
 
 **Product-name uniqueness and comparison (confirmed 2026-12-09):** Product names must be unique within the same category of a user's personal inventory; the rule is category-scoped, not global across all four categories. Comparison is Unicode-aware and case-insensitive, so names differing only by letter case (for example, `Dove`, `DOVE`, and `dove`) are duplicates. Before comparison, trim leading/trailing whitespace and collapse repeated whitespace. Apply equivalent comparison and validation in the frontend and enforce uniqueness at the backend/data boundary so concurrent requests cannot create duplicates. Archived products continue reserving their names; archiving does not release a name for reuse.
 
-> **Implementation warning — Unicode correctness (must verify before database implementation):** The product rules above are confirmed, but the exact Unicode canonicalization and database-enforcement strategy is **not yet technically verified**. Do not assume that JavaScript `toLowerCase()`, PostgreSQL `lower()`, or a default database collation alone provides complete, consistent Unicode case-folding behavior. Before implementing the Supabase/PostgreSQL schema, define and test one canonical comparison contract shared by frontend and backend: whitespace normalization, a deliberate Unicode normalization form, and Unicode-aware case folding. Confirm the chosen behavior against representative multilingual edge cases (including composed/decomposed characters, language-sensitive casing, and multi-code-point characters). Enforce the resulting category-scoped uniqueness at the database boundary in a way that also includes archived products; UI validation alone, or a uniqueness rule that excludes archived rows, is insufficient. Verify the actual PostgreSQL/Supabase collation and extension capabilities available in the target environment, and add automated tests for the agreed behavior. **Do not silently choose a normalization or equivalence rule that broadens or changes the owner's confirmed product behavior; document the technical proposal and obtain owner review where the behavior is affected.**
+> **Implementation note — Verification pending (Unicode correctness):** The product rules above are confirmed. The current database migration stores `name_key` computed in `create_product` as `lower(normalize(name, NFC))` after trimming and collapsing repeated whitespace, with a category-scoped unique index on `(owner_id, category, name_key)` that includes archived products; the frontend enforces the 40-grapheme limit and trims the submitted name. Whether this fully satisfies the confirmed Unicode-aware case-insensitive comparison, whitespace normalization, multilingual edge cases (including composed/decomposed characters, language-sensitive casing, and multi-code-point characters), and equivalent backend length validation remains **not yet technically verified**. The [V1 Verification & Validation Lifecycle](../quality/verification/README.md) plans evidence for this behavior. **Do not silently choose a normalization or equivalence rule that broadens or changes the owner's confirmed product behavior; document the technical proposal and obtain owner review where the behavior is affected.**
 
 **Product-name length and language support (confirmed 2026-12-09):** Product names support Unicode text from the first database version and are not restricted to the current app-interface language. The maximum product-name length is **40 user-perceived characters**, counted as Unicode grapheme clusters rather than UTF-16 code units or UTF-8 bytes. Trim leading and trailing whitespace and normalize repeated whitespace. Apply equivalent validation in the frontend and backend. Future app-interface translations (for example, Telugu or Hindi labels and messages) are separate from saved product names; changing the interface language must not automatically translate or rewrite user-entered product names.
 
@@ -148,7 +149,7 @@ The user wants this focused three-dimension scope for the initial version; do no
 
 **Version 1 count boundary:** Use the generic label **Units** for every countable product. Users enter whole-number quantities; do not provide item-specific count labels (such as bottles, bars, or packets). Descriptive count labels are deferred as a possible later-version enhancement and are not part of Version 1.
 
-**V1 engineering note:** Internal quantity representation, decimal precision, rounding, display formatting, and exact INR storage are technical design tasks. The implementation agent must compare simple, safe options and document the recommended choice before creating inventory migrations. Do not use imprecise arithmetic for stock or money. These are not additional product features or reasons to expand V1.
+**V1 engineering note:** Internal quantity representation, decimal precision, rounding, display formatting, and exact INR storage are technical design choices. The current implementation uses integer base-unit quantities, integer paise amounts, and server-generated timestamps; whether these choices satisfy the requirements remains **Verification pending** under the [V1 Verification & Validation Lifecycle](../quality/verification/README.md). Do not use imprecise arithmetic for stock or money. These are not additional product features or reasons to expand V1.
 
 ## 6. Product list and current stock
 
@@ -351,12 +352,12 @@ The following are outside this MVP:
 
 The owner has set the initial V1 direction on **2026-12-16**: keep the first release focused on the core inventory loop and do not make optional or complex future features prerequisites for starting V1 planning.
 
-There are no unresolved product-owner questions that block preparing the V1 technical plan.
+The approved V1 implementation and database migrations are present in the repository, and verification is planned but not yet executed.
 
 - The approved V1 behaviors are defined in Sections 1–11 of this PRD.
 - Product and UX enhancements that are not needed for the first release are recorded in [Future-version decisions](future-decisions/README.md), grouped by a provisional target version.
-- Engineering details such as quantity representation, exact INR storage, timestamp handling, Unicode uniqueness enforcement, database transactions, and RLS must be evaluated during technical design. The agent should present a small, evidence-based recommendation for review before schema or behavior-changing implementation. Do not turn these into additional product features.
-- If a technical recommendation would change the user's visible behavior or any owner-approved requirement, stop and ask the owner before implementation.
+- Engineering details such as quantity representation, exact INR storage, timestamp handling, Unicode uniqueness enforcement, database transactions, and RLS have been implemented in migrations and RPCs, but remain **Verification pending** under the [V1 Verification & Validation Lifecycle](../quality/verification/README.md). Do not turn these into additional product features.
+- If verification reveals a behavior gap that would change the user's visible behavior or any owner-approved requirement, stop and ask the owner before changing it.
 
 The future-version register is a parking area, not a commitment or delivery roadmap. A deferred item only becomes a requirement when the owner explicitly promotes it into the PRD.
 
@@ -377,27 +378,29 @@ The Android app currently has three categories. The Web MVP's four-category defi
 
 ## 14. Product status and implementation boundary
 
-This PRD records the intended V1 behavior; it is not an implementation report.
+This PRD records requirements and product decisions. It is not a verification report. The table below reflects repository implementation reviewed on **2026-12-26**. **Implemented** means code or SQL exists; it does not mean verified. **No V1 area is currently Verified** because the verification lifecycle has not been executed.
 
 | Area | Web status |
 |---|---|
-| React + TypeScript + Vite application | Existing implementation |
-| Email-based authentication foundation | Existing implementation |
-| One account / one personal inventory | V1 product requirement; inventory model not implemented |
-| Four fixed product categories | V1 product requirement; inventory UI/data not implemented |
-| Add product details | V1 product requirement; workflow not implemented |
+| React + TypeScript + Vite application | Implemented — Verification pending |
+| Email-based authentication screens/session integration | Implemented — Verification pending |
+| One account / one personal inventory (owner-scoped schema/RLS) | Implemented — Verification pending |
+| Four fixed product categories | Implemented — Verification pending |
+| Fixed SVG category icons | Implemented — Verification pending |
+| Add product details | Implemented — Verification pending |
 | Product suggestions catalogue | Deferred; not V1 |
 | Barcode scanning and external lookup | Deferred; not V1 |
 | Low-stock thresholds and alerts | Deferred; not V1 |
-| Purchase/Add and Consume operations | V1 product requirement; workflows not implemented |
-| Current-stock display and product activity history | V1 product requirement; features not implemented |
-| Archive and restore | V1 product requirement; workflow not implemented |
+| Purchase/Add and Consume operations | Implemented — Verification pending |
+| Current-stock display and product activity history | Implemented — Verification pending |
+| Archive and restore (and delete only when history is empty) | Implemented — Verification pending |
 | Transaction edit/delete/backdating | Deferred; not V1 |
-| Home current-month purchase-spending summary | V1 product requirement; dashboard not implemented |
+| Home current-month purchase-spending summary | Implemented — Verification pending |
 | Dedicated Spending analytics page | Deferred; not V1 |
-| Fixed SVG category icons | Product direction recorded; final artwork and application UI not implemented |
+| Authored Vitest suite (10 files) | Implemented (authored) — Verification pending; no pass/fail results established in the current cycle |
+| V1 Verification & Validation lifecycle (Phases 00–07) | Pending — planning document established; not started/executed |
 
-The actual repository code, migrations, tests, and reviewed pull requests determine implementation status. Do not claim a feature is implemented merely because it is described here.
+The actual repository code, migrations, tests, executed verification evidence, and reviewed pull requests determine implementation and verification status. Do not claim a feature is verified merely because code, migrations, or test files exist. See the [V1 Verification & Validation Lifecycle](../quality/verification/README.md) for planned phases, evidence rules, and status vocabulary.
 
 ## 15. Change control
 

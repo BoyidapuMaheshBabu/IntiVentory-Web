@@ -1,14 +1,14 @@
 # IntiVentory Web — V1 Decision Status
 
-**Updated:** 2026-12-16  
-**Purpose:** State whether any product-owner decisions block the initial V1 planning and implementation work.  
+**Updated:** 2026-12-26  
+**Purpose:** State whether any product-owner decisions block V1 planning and verification work.  
 **Authority:** [PRD.md](PRD.md) is the single source of truth for V1 product behavior.
 
 ## Current decision status
 
 The product owner has chosen to establish a focused V1 before considering advanced capabilities.
 
-**No unresolved product-owner decisions currently block preparation of the V1 technical plan.**
+**No unresolved product-owner decisions currently block V1 verification planning.**
 
 The V1 scope is recorded in [PRD.md](PRD.md). This file is retained at its existing path for link compatibility; it is no longer a large list of V1 blockers.
 
@@ -40,9 +40,9 @@ Do not make the following features part of V1 planning or implementation:
 
 These items and the previously recorded questions are preserved in [Future-version decisions](future-decisions/README.md). The target version labels are provisional and do not promise delivery.
 
-## Technical design topics for the V1 review
+## Technical design topics
 
-These topics still require sound engineering choices, but they are not reasons to reopen product scope or ask the owner to design the database:
+These topics have implemented technical choices in the current migrations and application code, but they remain **Verification pending**. They are not reasons to reopen product scope or ask the owner to design the database:
 
 - Quantity storage, supported-unit conversion, precision, and display rounding.
 - Exact INR representation and safe totals.
@@ -51,7 +51,7 @@ These topics still require sound engineering choices, but they are not reasons t
 - User-owned data isolation through Supabase Auth and database RLS.
 - Consistent product-name normalization and category-scoped uniqueness, including archived products.
 
-The technical reviewer should inspect the existing stack, compare practical options, explain trade-offs, and propose the simplest safe implementation. Ask the owner only when a recommendation changes visible behavior, data ownership, or a confirmed requirement.
+The [V1 Verification & Validation Lifecycle](../quality/verification/README.md) plans the evidence needed to verify these choices against the PRD. If verification reveals a gap that would change visible behavior, data ownership, or a confirmed requirement, stop and ask the owner before changing it.
 
 ## Maintenance
 

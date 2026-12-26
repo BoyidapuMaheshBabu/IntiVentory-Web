@@ -6,7 +6,7 @@ web
 
 ## Stack
 
-React and TypeScript with Vite; Supabase is the selected managed backend platform with PostgreSQL.
+React 19 and TypeScript 5.7 with Vite 6; Supabase Auth, PostgREST, and PostgreSQL with a browser `@supabase/supabase-js` client. No custom backend server or Edge Functions are used.
 
 ## Users
 
@@ -40,7 +40,7 @@ The initial V1 release is intentionally focused on the core personal-inventory w
 - Product details show product identity, category, measurement, current stock, purchase spending, and a combined chronological Purchase/Add and Consume history.
 - Products can be archived/restored without losing identity, stock, or history. Permanent deletion is allowed only when there are no transactions.
 - Home shows one current-calendar-month spending total derived only from Purchase/Add records.
-- Product names follow the owner-confirmed 40-grapheme Unicode limit and category-scoped case-insensitive uniqueness behavior. Preserve this behavior while technically verifying database enforcement before migration.
+- Product names follow the owner-confirmed 40-grapheme Unicode limit and category-scoped case-insensitive uniqueness behavior. The database uses a normalized `name_key` with a category-scoped unique index that includes archived products; multilingual edge-case and backend length-enforcement verification remain pending.
 - Enforce user ownership and stock integrity at the backend/database boundary, not only in the frontend.
 
 ### Explicit V1 exclusions
@@ -57,7 +57,7 @@ These are candidates in [the future-version decisions register](docs/product/fut
 
 ### Engineering boundary
 
-Supabase/PostgreSQL remains the selected backend. The inventory schema, atomic stock operations, and inventory-specific RLS are not yet implemented. Recommend and review the simplest safe technical approach before creating migrations. Avoid new services, packages, abstraction layers, or paid dependencies unless there is a concrete need and owner approval.
+Supabase/PostgreSQL is the implemented backend through version-controlled migrations: `profiles`, `products`, and `activities`; owner-scoped RLS policies; a profile-creation trigger; and security-invoker RPCs for product creation, stock operations, lifecycle actions, and Home monthly spending. Atomic stock updates, base-unit quantities, paise amounts, immutable activity records, and archive/delete protections are implemented and **Verification pending**. Avoid new services, packages, abstraction layers, or paid dependencies unless there is a concrete need and owner approval.
 
 ## Brand Commitments
 
@@ -70,11 +70,12 @@ Supabase/PostgreSQL remains the selected backend. The inventory schema, atomic s
 
 ## Evidence and Status
 
-- The [Web PRD](docs/product/PRD.md) records the product owner's stated requirements and open decisions.
+- The [Web PRD](docs/product/PRD.md) records the product owner's stated requirements and product decisions.
 - The native Android application is an existing product-behavior reference; its implementation must not be confused with Web implementation.
-- The Web repository currently contains the authentication foundation. Inventory and spending workflows described in the PRD are not yet implemented.
+- The Web repository contains the implemented V1 application, database migrations, RPCs, and authored Vitest test files. **Implemented does not mean verified:** the [V1 Verification & Validation Lifecycle](docs/quality/verification/README.md) is planned (Phases 00–07), has not been executed, and no verification results or passing evidence have been established in this cycle.
+- Production hosting and deployment remain **Pending**.
 - The approved app icon and full logo SVGs are stored in the documentation assets folder.
-- No web product usage data, customer testimonials, or performance claims have been supplied.
+- No web product usage data, customer testimonials, or verified performance claims have been supplied.
 
 ## Product Principles
 

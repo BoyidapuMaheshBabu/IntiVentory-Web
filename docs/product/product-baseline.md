@@ -28,7 +28,7 @@ The shared product direction covers keeping track of items, recording purchases 
 | Application | Repository | Current platform approach |
 |---|---|---|
 | Android | [IntiVentory-Android](https://github.com/BoyidapuMaheshBabu/IntiVentory-Android) | Native Android; offline-first and local-only |
-| Web | [IntiVentory-Web](https://github.com/BoyidapuMaheshBabu/IntiVentory-Web) | React web application; online-first, with Supabase selected as backend |
+| Web | [IntiVentory-Web](https://github.com/BoyidapuMaheshBabu/IntiVentory-Web) | React web application; online-first, with Supabase (Auth, PostgREST, PostgreSQL) as the backend |
 
 Both applications share the approved IntiVentory product identity. They do **not** currently share an implemented account system or synchronized data model.
 
@@ -78,43 +78,38 @@ The following Issues were open when this baseline was prepared:
 
 Do not silently close #10 or assume the discrepancy is harmless. Review the Issue against the recorded acceptance evidence, then update its status or the documentation deliberately.
 
-## 4. Existing Web baseline
+## 4. Web baseline (refreshed 2026-12-26)
 
 **Repository:** [IntiVentory-Web](https://github.com/BoyidapuMaheshBabu/IntiVentory-Web)
 
-The Web application is built with React 19, TypeScript, Vite 6, CSS, and the Supabase JavaScript client. The selected backend platform is Supabase, which uses PostgreSQL. Product requirements and user workflows are defined in [docs/product/PRD.md](PRD.md).
+The original 2026-11-29 snapshot recorded only the authentication foundation. As of the 2026-12-26 implementation review, the Web application is built with React 19, TypeScript, Vite 6, React Router, CSS, and the Supabase JavaScript client backed by Supabase Auth, PostgREST, and PostgreSQL. Product requirements and user workflows are defined in [docs/product/PRD.md](PRD.md).
 
-### Implemented Web foundation
+### Implemented Web scope — Verification pending
 
-- React/Vite/TypeScript application scaffold.
-- Authentication screens for sign-in, account registration, password-reset request, and password update.
-- Supabase Auth client integration when the configured environment values are present.
-- Authentication context for session loading, auth-state updates, user access, and sign-out.
-- Local preview behavior when Supabase configuration is absent; preview mode must not be mistaken for real authentication.
-- A version-controlled initial Supabase migration for public.profiles, with user-scoped Row Level Security policies and a new-user profile trigger.
-- Supabase CLI local project configuration and migration structure.
+- React/TypeScript/Vite single-page application with routes for Home, Category, and Product detail; authentication screens and session context (`AuthContext`).
+- Supabase Auth integration for sign-in, sign-up, password reset request, recovery/update-password, session loading, auth-state updates, and sign-out, plus local preview mode when configuration is absent.
+- Version-controlled Supabase migrations for `profiles`, `products`, and `activities`, constraints/indexes, owner-scoped RLS policies, hardened `handle_new_user` trigger, and RPCs for product creation, stock operations, lifecycle, and monthly spending.
+- Fixed four-category presentation (Food & Kitchen, Home Care & Cleaning, Personal Care & Cosmetics, Others) with SVG icons; direct product creation; active/archived category lists.
+- Purchase/Add and Consume operations with integer base units and paise amounts, stock integrity guards, product detail with combined history/filters, Archive/Restore/Delete-if-empty lifecycle, and Home current-calendar-month purchase spending in Asia/Kolkata.
+- Ten authored Vitest files (unit, jsdom component, and live-Supabase integration) present in `tests/`.
 
-### Web product requirements and implementation boundary
+**Verification status:** None of the above is **Verified**. The [V1 Verification & Validation Lifecycle](../quality/verification/README.md) is a planning document (Phases 00–07); no tests were executed in the current cycle and no verification results or passing evidence are established.
 
-The Web-specific product requirements are now recorded in the [authoritative Web PRD](PRD.md). Its account model is one email-authenticated account owning one personal inventory; separate accounts have separate inventories. It excludes household membership, invitations, roles, shared inventory, and multiple inventories per account.
+### Not part of V1 / Pending
 
-The following Web capabilities are not yet implemented:
+- Curated product suggestions, barcode scanning and external product lookup, low-stock thresholds and notifications, transaction edit/delete/backdating, and advanced Spending analytics are deferred to future versions (see [future-version decisions](future-decisions/README.md) and the [PRD](PRD.md)).
+- Household membership/invitations/roles, shared inventory, or multiple inventories per account remain excluded.
+- A verified cross-platform account or synchronization system is not implemented.
+- Production hosting selection and deployment pipeline remain pending.
+- CI workflows, linting, coverage reporting, and browser E2E tooling are not configured; test execution and verification evidence are pending.
 
-- Inventory catalogue and inventory CRUD.
-- Curated product suggestions (without auto-populating user inventory), custom product details, and barcode/API lookup.
-- Stock movement ledger and Add/Use workflows.
-- Purchase-spending insights derived only from inventory purchase records.
-- A verified cross-platform account or synchronization system.
-- An established automated unit, integration, or end-to-end test suite.
-- A production hosting decision and deployment pipeline.
-
-The Web repository had no open Issues at the time this baseline was prepared. New actionable Web work should be recorded as GitHub Issues before it is scheduled.
+The Web repository had no open Issues at the time the original baseline was prepared. New actionable Web work should be recorded as GitHub Issues before it is scheduled.
 
 ## 5. Confirmed constraints and working principles
 
 1. **Keep the two applications independent.** Share product intent and visual identity, not unverified technical assumptions.
 2. **Preserve Android's local-first behavior.** Cloud services or synchronization require an explicit product and architecture decision; do not retrofit them by assumption.
-3. **Keep Web online-first for its current foundation.** Supabase is selected, but future data access rules must be designed and tested.
+3. **Keep Web online-first.** Supabase (Auth, PostgREST, PostgreSQL) is the implemented backend; its RLS policies, RPCs, and database boundary are implemented and require verification evidence before being treated as verified secure.
 4. **Protect user data.** Never put Supabase secret or service_role credentials in browser code, VITE variables, or source control.
 5. **Enforce authorization at the backend/database boundary.** Frontend validation and route guards are not security boundaries.
 6. **Make product behavior explicit.** Stock and spending rules, measurement dimensions, and transaction safeguards must have clear acceptance criteria.
@@ -127,8 +122,7 @@ These are questions to research, not decisions already made:
 
 - What should the long-term relationship between the offline Android app and online Web app be?
 - Should accounts and data ever be shared across platforms? If yes, what is the migration and conflict-resolution approach for existing local Android data?
-- What is the correct data model for one user-owned inventory, products, purchases, and consumption records in the Web backend?
-- Which stock and spending invariants must be enforced atomically in PostgreSQL?
+- The one-user inventory data model (profiles, products, activities), atomic PostgreSQL stock/spending operations, and Supabase Auth/RLS boundary are implemented; their correctness, security, and edge cases remain **Verification pending** through the [V1 Verification & Validation Lifecycle](../quality/verification/README.md).
 - What backup, export, recovery, and account-deletion behavior should exist on Web?
 - Which Android follow-up Issues are correctness fixes versus optional enhancements, and what should be prioritized next?
 
