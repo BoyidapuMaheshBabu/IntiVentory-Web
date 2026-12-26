@@ -297,7 +297,7 @@ The example demonstrates the required distinction:
 
 The product activity history must preserve the distinction between the two activity types while presenting them together chronologically.
 
-**UI/UX note (not an implementation decision):** Compact filters such as All, Purchased, and Consumed were discussed as one possible way to let users focus on a single activity type. This was an example only, not an approved UI design or committed requirement. The reasoning partner, implementation partner, and owner must not treat these specific buttons, labels, or controls as a fixed implementation plan. The final Web interaction remains a design decision.
+**Current implementation note (2026-12-26):** The Web product-details UI currently provides compact history filters labelled All, Purchases, and Consumes. This interaction is present in `src/pages/ProductDetail.tsx` and covered by an authored component-test case. It is an implementation detail, not a separately approved product requirement. Its behavior and usability remain **Verification pending** under V&V Phase 02.
 
 ## 9. Home spending dashboard
 
