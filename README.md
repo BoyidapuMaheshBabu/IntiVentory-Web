@@ -84,7 +84,7 @@ V1 has four fixed categories:
 
 The first release focuses on direct product creation, current stock, Purchase/Add, Consume, product activity history, archive/restore (with permanent deletion only when no history exists), and a current-calendar-month purchase-spending total on Home. Product creation does not require a barcode, external catalogue, or starter suggestions.
 
-Barcode lookup, curated suggestions, low-stock alerts, advanced transaction correction, and detailed Spending analytics are deferred to possible future versions. See the [V1 PRD](docs/product/PRD.md) and [future-version decisions](docs/product/future-decisions/README.md). These documents describe requirements and scope; implementation and verification status are tracked separately in the PRD status table and the [V&V lifecycle](docs/quality/verification/README.md).
+Barcode lookup, curated suggestions, low-stock alerts, advanced transaction correction, and detailed Spending analytics are deferred to possible future versions. See the [V1 PRD](docs/product/PRD.md) and [deferred product candidates](docs/product/future-decisions/README.md). These documents describe requirements and scope; implementation and verification status are tracked separately in the PRD status table and the [V&V lifecycle](docs/quality/verification/README.md).
 
 The product is not a general finance or bill-management application. Bills, utilities, recharges, rent, subscriptions, service-only charges, long-term household assets, income, and budgets are outside scope.
 
@@ -269,7 +269,7 @@ IntiVentory-Web/
 │
 └── docs/
     ├── README.md                  # Technical documentation index
-    ├── product/                   # PRD, V1 decision status, future decisions, baseline
+    ├── product/                   # PRD, deferred candidates, cross-platform baseline
     ├── architecture/              # System design
     ├── design/                    # Design references
     ├── security/                  # Authentication and secret handling
@@ -446,8 +446,7 @@ Do not treat a successful frontend build, the presence of SQL policies, or the e
 | Document | Description |
 |---|---|
 | [Web PRD](docs/product/PRD.md) | Authoritative V1 product scope, workflows, validation rules, and implementation status |
-| [V1 Decision Status](docs/product/open-questions.md) | Confirms V1 product decisions and technical verification focus |
-| [Future-version decisions](docs/product/future-decisions/README.md) | Deferred product and technical candidates grouped by possible future version |
+| [Deferred product candidates](docs/product/future-decisions/README.md) | Unversioned register of product ideas not approved for the current scope |
 | [PRODUCT.md](PRODUCT.md) | Concise product context derived from the Web PRD, plus platform and brand constraints |
 | [Cross-Platform Product Baseline](docs/product/product-baseline.md) | Dated overview of Android and Web, implementation status, constraints, and workflow |
 | [Documentation Index](docs/README.md) | Structure and conventions for web technical documentation |

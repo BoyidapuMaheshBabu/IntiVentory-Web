@@ -6,7 +6,7 @@
 
 > This is a dated baseline, not a promise that every planned capability exists. Update it when implementation or an accepted product decision changes. Keep platform-specific implementation details in their own repositories.
 
-> **Historical Web-scope note:** This snapshot predates the 2026-12-16 V1 scope reset. For the current Web V1 requirements, use [the authoritative Web PRD](PRD.md) and [future-version decisions](future-decisions/README.md); older Web feature ideas in this snapshot are not current V1 commitments.
+> **Historical Web-scope note:** This snapshot predates the 2026-12-16 V1 scope reset. For the current Web V1 requirements, use [the authoritative Web PRD](PRD.md) and [deferred product candidates](future-decisions/README.md); older Web feature ideas in this snapshot are not current V1 commitments.
 
 ---
 
@@ -97,7 +97,7 @@ The original 2026-11-29 snapshot recorded only the authentication foundation. As
 
 ### Not part of V1 / Pending
 
-- Curated product suggestions, barcode scanning and external product lookup, low-stock thresholds and notifications, transaction edit/delete/backdating, and advanced Spending analytics are deferred to future versions (see [future-version decisions](future-decisions/README.md) and the [PRD](PRD.md)).
+- Curated product suggestions, barcode scanning and external product lookup, low-stock thresholds and notifications, transaction edit/delete/backdating, and advanced Spending analytics are deferred as future product candidates (see [deferred product candidates](future-decisions/README.md) and the [PRD](PRD.md)).
 - Household membership/invitations/roles, shared inventory, or multiple inventories per account remain excluded.
 - A verified cross-platform account or synchronization system is not implemented.
 - Production hosting selection and deployment pipeline remain pending.

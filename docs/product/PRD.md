@@ -12,7 +12,7 @@
 
 ---
 
-**V1 scope rule (2026-12-16):** Establish the smallest reliable household-inventory release first. Build the core product, stock, history, and simple purchase-spending workflows. Barcode lookup, curated suggestions, low-stock alerts, advanced transaction correction, and detailed spending analytics are deferred. Their previous descriptions are preserved in [Future-version decisions](future-decisions/README.md); they are not blockers for V1.
+**V1 scope rule (2026-12-16):** Establish the smallest reliable household-inventory release first. Build the core product, stock, history, and simple purchase-spending workflows. Barcode lookup, curated suggestions, low-stock alerts, advanced transaction correction, and detailed spending analytics are deferred. Their previous descriptions are preserved in [Deferred Product Candidates](future-decisions/README.md); they are not blockers for V1.
 
 ## 1. Product overview
 
@@ -44,7 +44,7 @@ V1 enables a user to:
 - Archive and restore products without losing stock or transaction history.
 - See a simple current-calendar-month purchase-spending total on Home.
 
-V1 prioritizes understandable workflows, correct stock records, and private user data. It does not include barcode scanning, an external product catalogue, curated starter suggestions, low-stock alert configuration, advanced transaction correction, or a dedicated analytics-heavy Spending page. See [Future-version decisions](future-decisions/README.md) for deferred candidates.
+V1 prioritizes understandable workflows, correct stock records, and private user data. It does not include barcode scanning, an external product catalogue, curated starter suggestions, low-stock alert configuration, advanced transaction correction, or a dedicated analytics-heavy Spending page. See [Deferred Product Candidates](future-decisions/README.md) for deferred candidates.
 
 ## 3. Account and inventory ownership
 
@@ -171,7 +171,7 @@ V1 does not require:
 - A low-stock or out-of-stock notification system.
 - Browser, operating-system, email, or push notifications.
 
-The previously discussed per-product threshold behavior and its unanswered questions are preserved in [Future-version decisions — V1.1](future-decisions/v1.1.md). Do not add alert fields, controls, notifications, or alert-specific database complexity to the V1 implementation unless the owner explicitly brings the feature back into scope.
+The previously discussed per-product threshold behavior and its unanswered questions are preserved in [deferred candidate FC-001](future-decisions/README.md#fc-001-low-stock-alerts). Do not add alert fields, controls, notifications, or alert-specific database complexity to the V1 implementation unless the owner explicitly brings the feature back into scope.
 
 ### 6.2 Product archive, restore, and permanent deletion
 
@@ -250,7 +250,7 @@ V1 records Purchase/Add and Consume activities as append-only history. The initi
 
 This is an intentional scope simplification. It avoids introducing multiple date windows, correction eligibility rules, and recalculation flows before the basic inventory loop is established. Keep transaction identifiers and original creation timestamps stable so a future correction workflow can be designed without losing traceability.
 
-The previously documented seven-calendar-date edit/backdating policy and 30-minute transaction-deletion window are deferred for reconsideration in [Future-version decisions — V1.1](future-decisions/v1.1.md). They are not current V1 acceptance criteria.
+The previously documented seven-calendar-date edit/backdating policy and 30-minute transaction-deletion window are deferred for reconsideration in [deferred candidate FC-003](future-decisions/README.md#fc-003-transaction-correction-and-backdated-entries). They are not current V1 acceptance criteria.
 
 The backend must still make every accepted Add/Consume operation atomic and protect the stock balance. Deferring user-facing correction actions does not permit partial writes, lost transactions, or negative stock.
 
@@ -355,7 +355,7 @@ The owner has set the initial V1 direction on **2026-12-16**: keep the first rel
 The approved V1 implementation and database migrations are present in the repository, and verification is planned but not yet executed.
 
 - The approved V1 behaviors are defined in Sections 1–11 of this PRD.
-- Product and UX enhancements that are not needed for the first release are recorded in [Future-version decisions](future-decisions/README.md), grouped by a provisional target version.
+- Product and UX enhancements that are not needed for the first release are recorded in the [Deferred Product Candidates register](future-decisions/README.md). Candidates are unversioned and have no delivery commitment unless the owner explicitly approves a release target.
 - Engineering details such as quantity representation, exact INR storage, timestamp handling, Unicode uniqueness enforcement, database transactions, and RLS have been implemented in migrations and RPCs, but remain **Verification pending** under the [V1 Verification & Validation Lifecycle](../quality/verification/README.md). Do not turn these into additional product features.
 - If verification reveals a behavior gap that would change the user's visible behavior or any owner-approved requirement, stop and ask the owner before changing it.
 

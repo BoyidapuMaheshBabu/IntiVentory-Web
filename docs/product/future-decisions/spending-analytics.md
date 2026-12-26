@@ -1,8 +1,8 @@
-# Purchase Spending Insights — Supporting Notes
+# Detailed Spending Analytics — Supporting Concept
 
 **Application:** IntiVentory Web  
 **Area:** Spending derived from inventory purchases  
-**Status:** Future-version concept only; not part of the initial V1 release. The [Web PRD](PRD.md) remains authoritative.  
+**Status:** Supporting concept for [deferred candidate FC-007](README.md#fc-007-detailed-spending-analytics); not approved and not part of V1. The [Web PRD](../PRD.md) remains authoritative.  
 **Last reviewed:** 2026-12-16
 
 > **V1 boundary:** The first release includes only a simple current-calendar-month purchase-spending total on Home. Everything in this document about a dedicated Spending page, custom date ranges, charts, distributions, rankings, and additional filters is a future-version proposal, not an approved V1 requirement. It does not define a general money-management product and must not introduce bill, utility, recharge, rent, subscription, income, budget, or service-only expense workflows.
@@ -115,7 +115,7 @@ These are product directions and acceptance criteria, not evidence that the Spen
 
 ## 8. Related references
 
-- [Authoritative Web PRD](PRD.md)
-- [V1 Decision Status](open-questions.md)
-- [Cross-platform product baseline](product-baseline.md)
-- [Concise Web product context](../../PRODUCT.md)
+- [Deferred product-candidate register](README.md)
+- [Authoritative Web PRD](../PRD.md)
+- [Cross-platform product baseline](../product-baseline.md)
+- [Concise Web product context](../../../PRODUCT.md)

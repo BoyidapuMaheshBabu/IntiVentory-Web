@@ -198,7 +198,7 @@ The previous technical direction is preserved for possible later evaluation:
 - Returned information would be treated as untrusted suggestions and reviewed by the user before saving.
 - Custom product creation must remain independent of any scanner or external service.
 
-These are not implementation instructions or commitments. Any future proposal must verify browser/device support, Indian household-product coverage, provider terms, attribution, rate limits, quotas, and current API behavior. Track the feature in [Future-version decisions — V2](../product/future-decisions/v2.md).
+These are not implementation instructions or commitments. Any future proposal must verify browser/device support, Indian household-product coverage, provider terms, attribution, rate limits, quotas, and current API behavior. Track the feature in [deferred candidate FC-006](../product/future-decisions/README.md#fc-006-barcode-scanning-and-external-product-lookup).
 
 ## Security constraints and verification boundary
 

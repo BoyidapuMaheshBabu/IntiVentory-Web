@@ -9,14 +9,10 @@ docs/
 ├── README.md
 ├── product/
 │   ├── PRD.md
-│   ├── open-questions.md
 │   ├── future-decisions/
 │   │   ├── README.md
-│   │   ├── v1.1.md
-│   │   ├── v2.md
-│   │   └── later.md
-│   ├── product-baseline.md
-│   └── money-management.md
+│   │   └── spending-analytics.md
+│   └── product-baseline.md
 ├── development/
 │   ├── working-approach.md
 │   └── screenshots/
@@ -48,11 +44,10 @@ docs/
 | Document | Responsibility |
 |---|---|
 | [Product Requirements Document](product/PRD.md) | **Single authoritative source** for the focused V1 product scope, approved behavior, validation, and implementation/verification status summary |
-| [V1 Decision Status](product/open-questions.md) | Confirms the current V1 decision baseline; technical design topics are implemented and verification pending |
-| [Future-version decisions](product/future-decisions/README.md) | Deferred product ideas and previously open questions grouped under provisional future-version buckets |
+| [Deferred product candidates](product/future-decisions/README.md) | Unversioned register of proposed and deferred product capabilities; not a roadmap or requirements document |
 | [PRODUCT.md](../PRODUCT.md) | Concise product context derived from the Web PRD, with platform and brand constraints; not a competing specification |
-| [Cross-platform product baseline](product/product-baseline.md) | Dated cross-platform snapshot with a Web baseline note; current Web status is tracked from the PRD and verification plan |
-| [Purchase Spending notes](product/money-management.md) | Future-version concept for detailed spending analytics; V1 includes only the Home monthly purchase-spending total |
+| [Cross-platform product baseline](product/product-baseline.md) | Dated Android/Web context; the Web PRD remains authoritative for current Web requirements |
+| [Detailed spending analytics](product/future-decisions/spending-analytics.md) | Supporting concept for candidate FC-007; not an approved requirement |
 | [System design](architecture/system-design.md) | Implemented React/Supabase architecture, data model, RPCs, and verification boundaries |
 | [API and integration notes](api/contracts.md) | Implemented Supabase table, auth, and RPC contracts plus deferred integrations |
 | [Design references](design/README.md) | Visual references and design-review screenshot locations; design captures are not verification evidence |
