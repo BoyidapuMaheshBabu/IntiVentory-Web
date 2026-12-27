@@ -9,9 +9,21 @@
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
       }
     }
   },
+  "plugins": [
+    {
+      "package": "opencode-supabase",
+      "options": {
+        "skills": ["supabase", "supabase-postgres-best-practices", "opencode-supabase-guide"]
+      }
+    }
+  ],
   "providers": {
     "opencode": {
       "models": {
